@@ -1,3 +1,4 @@
+import { defaultStarterSpecies } from "#app/constants";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { allAbilities } from "#data/data-lists";
 import type { PokemonForm, PokemonSpecies } from "#data/pokemon-species";
@@ -439,7 +440,8 @@ describe("UI - Pokedex", () => {
     filter.toggleOptionState(4);
 
     filteredPokemon = pokedexHandler["filteredPokemonData"].map(pokemon => pokemon.species.speciesId);
-    expect(filteredPokemon.length).toBe(27);
+    expect(filteredPokemon).toEqual(expect.arrayContaining(defaultStarterSpecies));
+    expect(filteredPokemon.length).toBe(defaultStarterSpecies.length);
     expect(filteredPokemon, "not shiny").not.toContain(SpeciesId.CATERPIE);
     expect(filteredPokemon, "not shiny").not.toContain(SpeciesId.RATTATA);
     expect(filteredPokemon, "not shiny").not.toContain(SpeciesId.EKANS);
