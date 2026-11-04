@@ -53,6 +53,7 @@ export const defaultStarterSpecies: readonly StarterSpeciesId[] = [
   SpeciesId.FUECOCO,
   SpeciesId.QUAXLY,
   SpeciesId.TUBAOQIU,
+  SpeciesId.PARTNER_SPHEAL,
 ];
 
 export const saveKey = "x0i2O7WRiANTqPmZ"; // Temporary; secure encryption is not yet necessary

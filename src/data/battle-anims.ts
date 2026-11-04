@@ -439,6 +439,7 @@ export function initMoveAnim(move: MoveId): Promise<void> {
     [MoveId.BRIGHT_MOON]: MoveId.MOONLIGHT,
     [MoveId.THUNDER_CRESCENT_SLASH]: MoveId.PSYCHO_CUT,
     [MoveId.MOONLIT_BLOODSTORM]: MoveId.HURRICANE,
+    [MoveId.ROLLING_SPHEAL]: MoveId.ROLLOUT,
   }[move];
   if (customAnimation != null) {
     return initMoveAnim(customAnimation).then(() => {

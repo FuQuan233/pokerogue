@@ -65,6 +65,11 @@ type MoveDamageTuple = readonly [
   wasCritical: boolean,
 ];
 
+interface IndependentRoundContext {
+  readonly sourceId: number;
+  readonly targetIds: readonly number[];
+}
+
 export class MoveEffectPhase extends PokemonPhase {
   public readonly phaseName = "MoveEffectPhase";
   public move: Move;
@@ -86,11 +91,19 @@ export class MoveEffectPhase extends PokemonPhase {
   private firstHit: boolean;
   /** Is this the last strike of a move? */
   private lastHit: boolean;
+  /** Independent rounds must never attack a replacement occupying an original target's slot. */
+  private readonly independentRounds: IndependentRoundContext | undefined;
 
   /**
    * @param useMode - The {@linkcode MoveUseMode} corresponding to how this move was used.
    */
-  constructor(battlerIndex: BattlerIndex, targets: BattlerIndex[], move: Move, useMode: MoveUseMode) {
+  constructor(
+    battlerIndex: BattlerIndex,
+    targets: BattlerIndex[],
+    move: Move,
+    useMode: MoveUseMode,
+    independentRounds?: IndependentRoundContext,
+  ) {
     super(battlerIndex);
     this.move = move;
     this.useMode = useMode;
@@ -105,6 +118,15 @@ export class MoveEffectPhase extends PokemonPhase {
       targets.splice(i, i + 1);
     }
     this.targets = targets;
+    this.independentRounds = move.hasAttr("IndependentMultiHitAttr")
+      ? (independentRounds ?? {
+          sourceId: this.getUserPokemon().id,
+          targetIds: globalScene
+            .getField(true)
+            .filter(p => targets.includes(p.getBattlerIndex()))
+            .map(p => p.id),
+        })
+      : undefined;
 
     this.hitChecks = new Array(this.targets.length).fill([HitCheckResult.PENDING, 0]);
   }
@@ -114,7 +136,7 @@ export class MoveEffectPhase extends PokemonPhase {
 
     /** The Pokemon using this phase's invoked move */
     const user = this.getUserPokemon();
-    if (!user) {
+    if (!user || (this.independentRounds && (user.id !== this.independentRounds.sourceId || !user.isActive(true)))) {
       super.end();
       return;
     }
@@ -184,7 +206,13 @@ export class MoveEffectPhase extends PokemonPhase {
     // Play the animation if the move was successful against any of its targets or it has a POST_TARGET effect (like self destruct)
     if (
       this.moveHistoryEntry.result === MoveResult.SUCCESS
-      || move.getAttrs("MoveEffectAttr").some(attr => attr.trigger === MoveEffectTrigger.POST_TARGET)
+      || move
+        .getAttrs("MoveEffectAttr")
+        .some(
+          attr =>
+            attr.trigger === MoveEffectTrigger.POST_TARGET
+            || (attr.trigger === MoveEffectTrigger.POST_STRIKE && targets.length > 0),
+        )
     ) {
       const moveTargets = this.getTargets();
       const targetsForAnimation = moveTargets.length > 0 ? moveTargets : [user];
@@ -253,8 +281,10 @@ export class MoveEffectPhase extends PokemonPhase {
     if (anySuccess) {
       this.moveHistoryEntry.result = MoveResult.SUCCESS;
     } else {
-      user.turnData.hitCount = 1;
-      user.turnData.hitsLeft = 1;
+      if (!this.move.hasAttr("IndependentMultiHitAttr")) {
+        user.turnData.hitCount = 1;
+        user.turnData.hitsLeft = 1;
+      }
       this.moveHistoryEntry.result = allMiss ? MoveResult.MISS : MoveResult.FAIL;
     }
 
@@ -269,17 +299,28 @@ export class MoveEffectPhase extends PokemonPhase {
     if (this.firstHit && this.useMode !== MoveUseMode.DELAYED_ATTACK) {
       user.pushMoveHistory(this.moveHistoryEntry);
       applyAbAttrs("ExecutedMoveAbAttr", { pokemon: user });
+    } else if (this.move.hasAttr("IndependentMultiHitAttr") && this.moveHistoryEntry.result === MoveResult.SUCCESS) {
+      // An earlier round may have missed; record success if a later independent round hits.
+      const previous = user.getLastXMoves(1)[0];
+      if (previous?.move === this.move.id) {
+        previous.result = MoveResult.SUCCESS;
+      }
+    }
 
-      // Set Choice item lock (Classic mode only)
-      if (globalScene.gameMode.isClassic && this.moveHistoryEntry.result === MoveResult.SUCCESS) {
-        const choiceItemIds = ["CHOICE_BAND", "CHOICE_SPECS", "CHOICE_SCARF"];
-        const hasChoiceItem = globalScene.findModifier(
-          m => choiceItemIds.includes(m.type.id) && "pokemonId" in m && m.pokemonId === user.id,
-          user.isPlayer(),
-        );
-        if (hasChoiceItem && user.summonData.choiceLockedMoveId === null) {
-          user.summonData.choiceLockedMoveId = this.move.id;
-        }
+    // Set Choice item lock (Classic mode only). Independent rounds may first connect after a miss.
+    if (
+      (this.firstHit || this.move.hasAttr("IndependentMultiHitAttr"))
+      && this.useMode !== MoveUseMode.DELAYED_ATTACK
+      && globalScene.gameMode.isClassic
+      && this.moveHistoryEntry.result === MoveResult.SUCCESS
+    ) {
+      const choiceItemIds = ["CHOICE_BAND", "CHOICE_SPECS", "CHOICE_SCARF"];
+      const hasChoiceItem = globalScene.findModifier(
+        m => choiceItemIds.includes(m.type.id) && "pokemonId" in m && m.pokemonId === user.id,
+        user.isPlayer(),
+      );
+      if (hasChoiceItem && user.summonData.choiceLockedMoveId === null) {
+        user.summonData.choiceLockedMoveId = this.move.id;
       }
     }
 
@@ -295,6 +336,8 @@ export class MoveEffectPhase extends PokemonPhase {
     if (this.move.category !== MoveCategory.STATUS && !user.stellarTypesBoosted.includes(moveType)) {
       user.stellarTypesBoosted.push(moveType);
     }
+
+    this.triggerMoveEffects(MoveEffectTrigger.POST_STRIKE, user, null);
 
     if (this.lastHit) {
       this.triggerMoveEffects(MoveEffectTrigger.POST_TARGET, user, null);
@@ -432,6 +475,7 @@ export class MoveEffectPhase extends PokemonPhase {
     // unless the move is flagged to check all hits and the user does not have Skill Link.
     if (
       user.turnData.hitsLeft < user.turnData.hitCount
+      && !move.hasAttr("IndependentMultiHitAttr")
       && (!move.hasFlag(MoveFlags.CHECK_ALL_HITS) || user.hasAbilityWithAttr("MaxMultiHitAbAttr"))
     ) {
       return [HitCheckResult.HIT, effectiveness];
@@ -820,7 +864,7 @@ export class MoveEffectPhase extends PokemonPhase {
     // `hitsLeft` must be left as-is in order for the message displaying the number of hits
     // to display the proper number.
     // Note: When Dragon Darts' smart targeting is implemented, this logic may need to be adjusted.
-    if (!this.lastHit && user.turnData.hitsLeft > 1) {
+    if (!this.lastHit && user.turnData.hitsLeft > 1 && !this.move.hasAttr("IndependentMultiHitAttr")) {
       this.lastHit = true;
     }
   }
@@ -1010,7 +1054,9 @@ export class MoveEffectPhase extends PokemonPhase {
      * If this phase isn't for the invoked move's last strike (and we still have something to hit),
      * unshift another MoveEffectPhase for the next strike before ending this phase.
      */
-    if (--user.turnData.hitsLeft >= 1 && this.getFirstTarget()) {
+    const independentRounds = this.move.hasAttr("IndependentMultiHitAttr");
+    const canContinue = independentRounds ? user.isActive(true) : !!this.getFirstTarget();
+    if (--user.turnData.hitsLeft >= 1 && canContinue) {
       this.addNextHitPhase();
       super.end();
       return;
@@ -1021,7 +1067,7 @@ export class MoveEffectPhase extends PokemonPhase {
      * Queue message for multi-strike moves before applying Shell Bell heals.
      */
     const hitsTotal = user.turnData.hitCount - Math.max(user.turnData.hitsLeft, 0);
-    if (hitsTotal > 1 || user.turnData.hitsLeft > 0) {
+    if (!independentRounds && (hitsTotal > 1 || user.turnData.hitsLeft > 0)) {
       // Queue message if multiple hits occurred or were slated to occur (such as a Triple Axel miss)
       globalScene.phaseManager.queueMessage(i18next.t("battle:attackHitsCount", { count: hitsTotal }));
     }
@@ -1087,7 +1133,13 @@ export class MoveEffectPhase extends PokemonPhase {
    * - Targeted by this phase's invoked move
    */
   public getTargets(): Pokemon[] {
-    return globalScene.getField(true).filter(p => this.targets.indexOf(p.getBattlerIndex()) > -1);
+    return globalScene
+      .getField(true)
+      .filter(
+        p =>
+          this.targets.indexOf(p.getBattlerIndex()) > -1
+          && (!this.independentRounds || this.independentRounds.targetIds.includes(p.id)),
+      );
   }
 
   /** @returns The first active, non-fainted target of this phase's invoked move. */
@@ -1111,6 +1163,9 @@ export class MoveEffectPhase extends PokemonPhase {
    * @param target - If defined, only stop subsequent strikes against this {@linkcode Pokemon}
    */
   public stopMultiHit(target?: Pokemon): void {
+    if (target && this.move.hasAttr("IndependentMultiHitAttr")) {
+      return;
+    }
     // If given a specific target, remove the target from subsequent strikes
     if (target) {
       this.removeTarget(target);
@@ -1129,7 +1184,14 @@ export class MoveEffectPhase extends PokemonPhase {
    * Used to queue the next hit of multi-strike moves.
    */
   protected addNextHitPhase(): void {
-    globalScene.phaseManager.unshiftNew("MoveEffectPhase", this.battlerIndex, this.targets, this.move, this.useMode);
+    globalScene.phaseManager.unshiftNew(
+      "MoveEffectPhase",
+      this.battlerIndex,
+      this.targets,
+      this.move,
+      this.useMode,
+      this.independentRounds,
+    );
   }
 
   /** Remove all substitutes that were broken by this phase's invoked move. */

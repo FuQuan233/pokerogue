@@ -3349,9 +3349,13 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
    */
   protected generateShinyVariant(): Variant {
     const formIndex: number = this.formIndex;
-    let variantDataIndex: string | number = this.species.speciesId;
-    if (this.species.forms.length > 0) {
-      const formKey = this.species.forms[formIndex]?.formKey;
+    const species =
+      this.species.speciesId === SpeciesId.PARTNER_SPHEAL
+        ? speciesDataRegistry.getSpecies(SpeciesId.SPHEAL)
+        : this.species;
+    let variantDataIndex: string | number = species.speciesId;
+    if (species.forms.length > 0) {
+      const formKey = species.forms[formIndex]?.formKey;
       if (formKey) {
         variantDataIndex = `${variantDataIndex}-${formKey}`;
       }
@@ -3359,7 +3363,7 @@ export abstract class Pokemon extends Phaser.GameObjects.Container {
     // Checks if there is no variant data for both the index or index with form
     if (
       !this.shiny
-      || (!Object.hasOwn(variantData, variantDataIndex) && !Object.hasOwn(variantData, this.species.speciesId))
+      || (!Object.hasOwn(variantData, variantDataIndex) && !Object.hasOwn(variantData, species.speciesId))
     ) {
       return 0;
     }
@@ -6408,8 +6412,14 @@ export class PlayerPokemon extends Pokemon {
         this.species.speciesId === SpeciesId.BAOLILONG || this.fusionSpecies?.speciesId === SpeciesId.BAOLILONG
           ? speciesDataRegistry.data[SpeciesId.BAOLILONG].tms
           : [];
+      const hasPartnerSpheal =
+        this.species.speciesId === SpeciesId.PARTNER_SPHEAL
+        || this.fusionSpecies?.speciesId === SpeciesId.PARTNER_SPHEAL;
       this.getLevelMoves({ includeEvolutionMoves: true, includeRelearnerMoves: true }).forEach(([, move]) => {
-        if (!baolilongTms.includes(move)) {
+        // The partner can also receive its Water/Ice level-up moves through TMs.
+        const isPartnerSphealTm =
+          hasPartnerSpheal && [PokemonType.WATER, PokemonType.ICE].includes(allMoves[move].type);
+        if (!baolilongTms.includes(move) && !isPartnerSphealTm) {
           tms.delete(move);
         }
       });

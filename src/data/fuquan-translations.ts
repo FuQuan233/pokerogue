@@ -55,11 +55,17 @@ export function registerFuquanTranslations(instance: i18n): void {
       true,
       true,
     );
-    instance.addResourceBundle(language, "pokemon", { baolilong: "豹鲤龙", tubaoqiu: "土豹球" }, true, true);
+    instance.addResourceBundle(
+      language,
+      "pokemon",
+      { baolilong: "豹鲤龙", tubaoqiu: "土豹球", partnerSpheal: "搭档海豹球" },
+      true,
+      true,
+    );
     instance.addResourceBundle(
       language,
       "pokemonCategory",
-      { baolilongCategory: "海豹龙宝可梦", tubaoqiuCategory: "泥衣海豹宝可梦" },
+      { baolilongCategory: "海豹龙宝可梦", tubaoqiuCategory: "泥衣海豹宝可梦", partnerSphealCategory: "拍手宝可梦" },
       true,
       true,
     );
@@ -115,6 +121,11 @@ export function registerFuquanTranslations(instance: i18n): void {
         moonlitBloodstorm: {
           name: "月色血风暴",
           effect: "攻击所有敌方目标并使其混乱。使用后消耗自身最大HP的一半，并结束月圆之夜。",
+        },
+        rollingSpheal: {
+          name: "滚滚豹球",
+          effect:
+            "连续攻击所有敌人2轮，每轮分别判定命中。不论是否命中，每轮结束后自身速度提高1级。超极巨化时威力变为100且必中。",
         },
       },
       true,

@@ -10,10 +10,12 @@ import { MoveId } from "#enums/move-id";
 import { PokemonType } from "#enums/pokemon-type";
 import { SpeciesId } from "#enums/species-id";
 import type { SpeciesDataMap } from "#types/pokemon-species";
+import { createPartnerSphealData } from "./partner-spheal";
 
 export function applyFuquanSpeciesOverrides(data: SpeciesDataMap): void {
   const spheal = data[SpeciesId.SPHEAL];
   const source = spheal.species;
+  data[SpeciesId.PARTNER_SPHEAL] = createPartnerSphealData(spheal);
   data[SpeciesId.TUBAOQIU] = {
     species: new PokemonSpecies({
       id: SpeciesId.TUBAOQIU,

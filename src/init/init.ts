@@ -6,6 +6,7 @@ import { initSettingsManager } from "#app/global-settings-manager";
 import { initBaolilongTms } from "#data/baolilong-moves";
 import { initChallenges } from "#data/challenge";
 import { initTrainerTypeDialogue } from "#data/dialogue";
+import { initPartnerSphealTms } from "#data/partner-spheal-moves";
 import { initSpeciesDataRegistry } from "#data/species-data-registry";
 import { initBiomeBgmLoopPoints } from "#init/init-biome-bgm-loop-points";
 import { initBiomeDepths } from "#init/init-biome-depths";
@@ -37,6 +38,7 @@ export async function initializeGame(): Promise<void> {
   initTrainerTypeDialogue();
   initMoves();
   initBaolilongTms();
+  initPartnerSphealTms();
   initAbilities();
   initChallenges();
   initMysteryEncounters();

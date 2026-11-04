@@ -352,6 +352,10 @@ export abstract class PokemonSpeciesForm {
       formIndex = this.formIndex;
     }
 
+    if (this.speciesId === SpeciesId.PARTNER_SPHEAL && this.getFormKey(formIndex) !== SpeciesFormKey.GIGANTAMAX) {
+      return speciesDataRegistry.getSpecies(SpeciesId.SPHEAL).getBaseSpriteKey(female, 0);
+    }
+
     const formSpriteKey = this.getFormSpriteKey(formIndex);
     const showGenderDiffs =
       this.genderDiffs
@@ -401,6 +405,9 @@ export abstract class PokemonSpeciesForm {
 
   /** Compute the sprite ID of the pokemon form. */
   getSpriteId(female: boolean, formIndex?: number, shiny?: boolean, variant = 0, back = false): string {
+    if (this.speciesId === SpeciesId.PARTNER_SPHEAL && shiny) {
+      return speciesDataRegistry.getSpecies(SpeciesId.SPHEAL).getSpriteId(female, 0, shiny, variant, back);
+    }
     const baseSpriteKey = this.getBaseSpriteKey(female, formIndex);
 
     let config = variantData;
@@ -422,6 +429,9 @@ export abstract class PokemonSpeciesForm {
    * @returns species id if no additional forms, index with formkey if a pokemon with a form
    */
   getVariantDataIndex(formIndex?: number): string | number {
+    if (this.speciesId === SpeciesId.PARTNER_SPHEAL) {
+      return speciesDataRegistry.getSpecies(SpeciesId.SPHEAL).getVariantDataIndex(0);
+    }
     let formkey: string | null = null;
     let variantDataIndex: number | string = this.speciesId;
     const species = speciesDataRegistry.getSpecies(this.speciesId);
@@ -446,6 +456,9 @@ export abstract class PokemonSpeciesForm {
   }
 
   getIconAtlasKey(formIndex?: number, shiny?: boolean, variant?: number): string {
+    if (this.speciesId === SpeciesId.PARTNER_SPHEAL) {
+      return speciesDataRegistry.getSpecies(SpeciesId.SPHEAL).getIconAtlasKey(0, shiny, variant);
+    }
     const variantDataIndex = this.getVariantDataIndex(formIndex);
     const isVariant =
       shiny && variantData[variantDataIndex] && variant !== undefined && variantData[variantDataIndex][variant];
@@ -458,6 +471,9 @@ export abstract class PokemonSpeciesForm {
   }
 
   getIconId(female: boolean, formIndex?: number, shiny?: boolean, variant?: number): string {
+    if (this.speciesId === SpeciesId.PARTNER_SPHEAL) {
+      return speciesDataRegistry.getSpecies(SpeciesId.SPHEAL).getIconId(female, 0, shiny, variant);
+    }
     if (formIndex === undefined) {
       formIndex = this.formIndex;
     }
@@ -537,7 +553,7 @@ export abstract class PokemonSpeciesForm {
     if (this.speciesId === SpeciesId.BAOLILONG) {
       return `cry/${SpeciesId.GYARADOS}`;
     }
-    if (this.speciesId === SpeciesId.TUBAOQIU) {
+    if (this.speciesId === SpeciesId.TUBAOQIU || this.speciesId === SpeciesId.PARTNER_SPHEAL) {
       return `cry/${SpeciesId.SPHEAL}`;
     }
     let speciesId: SpeciesId = this.speciesId;
@@ -673,6 +689,9 @@ export abstract class PokemonSpeciesForm {
     back = false,
     formIndex?: number,
   ): Promise<void> {
+    if (this.speciesId === SpeciesId.PARTNER_SPHEAL) {
+      return speciesDataRegistry.getSpecies(SpeciesId.SPHEAL).loadVariantColors(spriteKey, female, variant, back, 0);
+    }
     let baseSpriteKey = this.getBaseSpriteKey(female, formIndex);
     if (back) {
       baseSpriteKey = "back__" + baseSpriteKey;
@@ -1181,6 +1200,9 @@ export class PokemonSpecies extends PokemonSpeciesForm implements Localizable {
   }
 
   hasVariants() {
+    if (this.speciesId === SpeciesId.PARTNER_SPHEAL) {
+      return speciesDataRegistry.getSpecies(SpeciesId.SPHEAL).hasVariants();
+    }
     let variantDataIndex: string | number = this.speciesId;
     if (this.forms.length > 0) {
       const formKey = this.forms[this.formIndex]?.formKey;

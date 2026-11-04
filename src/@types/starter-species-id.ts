@@ -573,4 +573,5 @@ export type StarterSpeciesId =
   | SpeciesId.PALDEA_TAUROS
   | SpeciesId.PALDEA_WOOPER
   | SpeciesId.BLOODMOON_URSALUNA
-  | SpeciesId.TUBAOQIU;
+  | SpeciesId.TUBAOQIU
+  | SpeciesId.PARTNER_SPHEAL;

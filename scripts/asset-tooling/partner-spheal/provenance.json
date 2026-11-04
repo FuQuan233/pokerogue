@@ -1,0 +1,14 @@
+{
+  "provider": "LiClick via atlas-skillhub gateway",
+  "task_id": "0756cc3f-62be-45b7-9291-1c93a04d0981",
+  "reference_asset_id": "776f3bd3-884c-4a63-a326-8eea5b0174c7",
+  "model": "gpt-image-2.5-sunburst",
+  "quality": "high",
+  "credit_cost": 6,
+  "source_file": "liclick-sheet.png",
+  "source_sha256": "951221558e4616b0644b687c74e0a527981185eef1448e84a7555d3eeeadca19",
+  "source_size": [1536, 1024],
+  "request_file": "request.json",
+  "battle_canvas": [96, 96],
+  "processing": "Two isolated views cropped, alpha threshold 200, shared nearest-neighbor scale; single static frame each."
+}

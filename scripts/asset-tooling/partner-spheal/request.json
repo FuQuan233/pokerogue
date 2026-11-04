@@ -1,0 +1,13 @@
+{
+  "model": "gpt-image-2.5-sunburst",
+  "prompt": "Create a production-ready transparent pixel-art sprite sheet for a custom Gigantamax Partner Spheal Pokemon, based faithfully on the supplied ordinary Spheal reference. Exactly TWO full-body sprites side by side, equally sized, with very wide transparent empty gutters and generous padding: LEFT = front three-quarter view facing left; RIGHT = true rear three-quarter view facing right, showing the back and small split tail rather than the face. Both views must depict exactly the same character and design. It is a colossal, very round, adorable blue baby seal, one spherical body/head (not a separate neck or torso), creamy pale yellow lower belly and muzzle, two tiny white tusks, round tiny ears, black bead eyes, small flat flippers, white side spots, plump tail. Its ultra-round blue body is huge and majestic yet playful, with a lower-body collar of fluffy white snow and a low ring of jagged pale turquoise ice floes beneath it; two or three restrained ice crystals growing on the rear snow ring. Exactly three curled magenta-red Gigantamax storm clouds hover above its head, arranged horizontally, visibly separated from the blue body. Keep the original Spheal species anatomy and colors recognizable: no walrus evolution, no long tusks, no long neck, no armor, no limbs added. Nintendo DS/PokeRogue battle sprite style: crisp pixel-art at an approximately 96x96 native pixel grid per sprite, visibly square pixels, strong readable dark-blue outline, limited colors, simple clustered shading, no smooth painting, no blur, no antialiasing, no 3D rendering. Both sprites occupy their own half of a 1536x1024 canvas. Transparent RGBA background, NO text, NO labels, NO grid lines, NO background scenery, NO cast shadow, NO floor. All ice and clouds belong to the character silhouette; complete uncut design. Front and back views share the same size, same sphere volume, same ice and clouds, and identical palette.",
+  "extra_params": {
+    "image_size": "1K",
+    "aspect_ratio": "3:2",
+    "quality": "high",
+    "background": "transparent",
+    "n": 1,
+    "name": "搭档海豹球超极巨化正背面像素素材",
+    "reference_images": [{ "asset_id": "776f3bd3-884c-4a63-a326-8eea5b0174c7", "type": "image" }]
+  }
+}

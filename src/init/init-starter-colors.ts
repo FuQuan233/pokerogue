@@ -15,4 +15,5 @@ export async function initStarterColors(): Promise<void> {
     starterColors[key] = starterColorsJSON[key];
   }
   starterColors[SpeciesId.TUBAOQIU] = [...starterColors[SpeciesId.SPHEAL]];
+  starterColors[SpeciesId.PARTNER_SPHEAL] = [...starterColors[SpeciesId.SPHEAL]];
 }

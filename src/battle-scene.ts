@@ -38,6 +38,7 @@ import { classicFinalBossDialogue } from "#data/dialogue";
 import type { SpeciesFormChangeTrigger } from "#data/form-change-triggers";
 import { SpeciesFormChangeManualTrigger, SpeciesFormChangeTimeOfDayTrigger } from "#data/form-change-triggers";
 import { Gender } from "#data/gender";
+import { getPartnerSphealAtlas } from "#data/partner-spheal-assets";
 import { getPokemonFormChanges, type SpeciesFormChange } from "#data/pokemon-forms";
 import type { PokemonSpecies, PokemonSpeciesFilter } from "#data/pokemon-species";
 import { getTrainerLoadout, limitTrainerItems } from "#data/trainer-loadout";
@@ -361,7 +362,7 @@ export class BattleScene extends SceneBase {
   }
 
   public loadPokemonAtlas(key: string, atlasPath: string, experimental = settings.expSpritesEnabled): void {
-    const customAtlas = getBaolilongAtlas(atlasPath) ?? getTubaoqiuAtlas(atlasPath);
+    const customAtlas = getBaolilongAtlas(atlasPath) ?? getTubaoqiuAtlas(atlasPath) ?? getPartnerSphealAtlas(atlasPath);
     if (customAtlas) {
       this.load.atlas(key, customAtlas.url, customAtlas.data);
       return;

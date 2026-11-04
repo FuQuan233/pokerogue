@@ -2171,4 +2171,6 @@ export enum SpeciesId {
   BAOLILONG = 1900,
   /** Independent FuQuan starter. */
   TUBAOQIU = 1901,
+  /** Spheal partner with an independent, non-evolving starter line. */
+  PARTNER_SPHEAL = 1902,
 }

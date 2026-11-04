@@ -3085,6 +3085,19 @@ export class MultiHitAttr extends MoveAttr {
   }
 }
 
+/** Fixed multi-hit rounds whose accuracy checks remain independent after a miss. */
+export class IndependentMultiHitAttr extends MultiHitAttr {
+  override calculateExpectedHitCount(
+    move: Move,
+    options: Parameters<MultiHitAttr["calculateExpectedHitCount"]>[1] = {},
+  ): number {
+    const hits = super.calculateExpectedHitCount(move, { ...options, ignoreAcc: true });
+    return options.ignoreAcc || move.accuracy === -1
+      ? hits
+      : hits * Math.min((move.accuracy / 100) * (options.accMultiplier ?? 1), 1);
+  }
+}
+
 export class ChangeMultiHitTypeAttr extends MoveAttr {
   apply(_user: Pokemon, _target: Pokemon, _move: Move, _args: any[]): boolean {
     //const hitType = args[0] as Utils.NumberHolder;
@@ -4586,6 +4599,21 @@ export class VariablePowerAttr extends MoveAttr {
   }
 }
 
+/** Overrides base power while the user is in a Max form, before ability boosts. */
+export class MaxFormPowerAttr extends VariablePowerAttr {
+  constructor(private readonly maxPower: number) {
+    super();
+  }
+
+  override apply(user: Pokemon, _target: Pokemon, _move: Move, args: any[]): boolean {
+    if (!user.isMax()) {
+      return false;
+    }
+    (args[0] as NumberHolder).value = this.maxPower;
+    return true;
+  }
+}
+
 export class LessPPMorePowerAttr extends VariablePowerAttr {
   /**
    * Power up moves when less PP user has
@@ -5492,6 +5520,17 @@ export class VariableAccuracyAttr extends MoveAttr {
   apply(_user: Pokemon, _target: Pokemon, _move: Move, _args: any[]): boolean {
     //const accuracy = args[0] as Utils.NumberHolder;
     return false;
+  }
+}
+
+/** Max-form attacks bypass accuracy modifiers while retaining normal protection checks. */
+export class MaxFormAccuracyAttr extends VariableAccuracyAttr {
+  override apply(user: Pokemon, _target: Pokemon, _move: Move, args: any[]): boolean {
+    if (!user.isMax()) {
+      return false;
+    }
+    (args[0] as NumberHolder).value = -1;
+    return true;
   }
 }
 
@@ -9284,6 +9323,7 @@ const MoveAttrs = Object.freeze({
   RestAttr,
   IncrementMovePriorityAttr,
   MultiHitAttr,
+  IndependentMultiHitAttr,
   ChangeMultiHitTypeAttr,
   WaterShurikenMultiHitTypeAttr,
   StatusEffectAttr,
@@ -9319,6 +9359,7 @@ const MoveAttrs = Object.freeze({
   SwapStatStagesAttr,
   HpSplitAttr,
   VariablePowerAttr,
+  MaxFormPowerAttr,
   LessPPMorePowerAttr,
   MovePowerMultiplierAttr,
   BeatUpAttr,
@@ -9357,6 +9398,7 @@ const MoveAttrs = Object.freeze({
   VariableDefAttr,
   DefDefAttr,
   VariableAccuracyAttr,
+  MaxFormAccuracyAttr,
   ThunderAccuracyAttr,
   StormAccuracyAttr,
   AlwaysHitMinimizeAttr,
@@ -12732,5 +12774,12 @@ export function initMoves() {
       .target(MoveTarget.ALL_NEAR_ENEMIES)
       .attr(ConfuseAttr)
       .windMove(),
+    new AttackMove(MoveId.ROLLING_SPHEAL, PokemonType.NORMAL, MoveCategory.PHYSICAL, 80, 80, 15, -1, 0, 9)
+      .target(MoveTarget.ALL_NEAR_ENEMIES)
+      .attr(IndependentMultiHitAttr, MultiHitType.TWO)
+      .checkAllHits()
+      .attr(MaxFormPowerAttr, 100)
+      .attr(MaxFormAccuracyAttr)
+      .attr(StatStageChangeAttr, [Stat.SPD], 1, true, { trigger: MoveEffectTrigger.POST_STRIKE }),
   );
 }
