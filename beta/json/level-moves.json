@@ -127673,6 +127673,132 @@
     "move": "SPARKLING_ARIA"
   },
   {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 1,
+    "move": "ROLLOUT"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 1,
+    "move": "DEFENSE_CURL"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 1,
+    "move": "GROWL"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 8,
+    "move": "WATER_GUN"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 12,
+    "move": "POWDER_SNOW"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 16,
+    "move": "REST"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 20,
+    "move": "SNORE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 24,
+    "move": "BRINE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 28,
+    "move": "AURORA_BEAM"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 32,
+    "move": "ENCORE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 36,
+    "move": "BODY_SLAM"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 40,
+    "move": "SURF"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 44,
+    "move": "BLIZZARD"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 48,
+    "move": "HAIL"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 52,
+    "move": "SHEER_COLD"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 56,
+    "move": "BOUNCY_BUBBLE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 60,
+    "move": "FREEZY_FROST"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "level": 64,
+    "move": "ROLLING_SPHEAL"
+  },
+  {
     "dexNum": 2019,
     "id": "ALOLA_RATTATA",
     "form": null,

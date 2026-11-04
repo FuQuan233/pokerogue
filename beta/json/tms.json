@@ -386838,6 +386838,282 @@
     "move": "TERA_BLAST"
   },
   {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "BODY_SLAM"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "DOUBLE_EDGE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "SURF"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "ICE_BEAM"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "BLIZZARD"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "STRENGTH"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "EARTHQUAKE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "TOXIC"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "DOUBLE_TEAM"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "WATERFALL"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "REST"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "ROCK_SLIDE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "SUPER_FANG"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "SUBSTITUTE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "SNORE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "CURSE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "PROTECT"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "MUD_SLAP"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "ICY_WIND"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "ENDURE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "SWAGGER"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "ATTRACT"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "SLEEP_TALK"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "RETURN"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "ENCORE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "IRON_TAIL"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "HIDDEN_POWER"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "RAIN_DANCE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "ROCK_SMASH"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "WHIRLPOOL"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "HAIL"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "FACADE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "SECRET_POWER"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "DIVE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "ROCK_TOMB"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "SIGNAL_BEAM"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "WATER_PULSE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "BRINE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "AQUA_TAIL"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "ROUND"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "ECHOED_VOICE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "BULLDOZE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "FROST_BREATH"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "CONFIDE"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "STEEL_ROLLER"
+  },
+  {
+    "dexNum": 1902,
+    "id": "PARTNER_SPHEAL",
+    "form": null,
+    "move": "TERA_BLAST"
+  },
+  {
     "dexNum": 2019,
     "id": "ALOLA_RATTATA",
     "form": null,
