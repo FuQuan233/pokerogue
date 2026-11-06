@@ -1,3 +1,4 @@
+import { abilityLearnerTiers } from "#balance/ability-learner-tiers";
 import { allMoves, modifierTypes } from "#data/data-lists";
 import { Status } from "#data/status-effect";
 import { getWeatherMultiplierForMove, getWeatherStartMessage, Weather } from "#data/weather";
@@ -14,7 +15,7 @@ import { UiMode } from "#enums/ui-mode";
 import { WeatherType } from "#enums/weather-type";
 import { AbilityLearnerModifier, TmModifier } from "#modifiers/modifier";
 import { modifierPool } from "#modifiers/modifier-pools";
-import type { TmModifierType } from "#modifiers/modifier-type";
+import { AbilityLearnerModifierType, type ModifierTypeGenerator, type TmModifierType } from "#modifiers/modifier-type";
 import { getWeatherMove } from "#moves/weather-moves";
 import { GameManager } from "#test/framework/game-manager";
 import { FightUiHandler } from "#ui/fight-ui-handler";
@@ -40,10 +41,7 @@ describe("FuQuan night weather", () => {
       .ability(AbilityId.BALL_FETCH)
       .moveset([MoveId.SLASH, MoveId.GUST, MoveId.MOONLIGHT, MoveId.BRIGHT_MOON]);
   });
-  it.each([
-    false,
-    true,
-  ])("keeps each night-weather item at 0.5 percent of COMMON weight (injured: %s)", async injured => {
+  it.each([false, true])("keeps the Eclipse Sun TM at 0.5 percent of COMMON weight (injured: %s)", async injured => {
     await game.classicMode.startBattle(SpeciesId.PIKACHU, SpeciesId.SQUIRTLE, SpeciesId.CHARMANDER);
     const party = game.scene.getPlayerParty();
     if (injured) {
@@ -57,11 +55,12 @@ describe("FuQuan night weather", () => {
     const pool = modifierPool[ModifierTier.COMMON];
     const weights = pool.map(entry => (typeof entry.weight === "function" ? entry.weight(party, 0) : entry.weight));
     const total = weights.reduce((a, b) => a + b, 0);
-    for (const id of ["ABILITY_SUN_DEVOURER", "ABILITY_MOON_RADIANCE", "TM_ECLIPSE_SUN"]) {
-      const index = pool.findIndex(entry => entry.modifierType.id === id);
-      expect(index).toBeGreaterThanOrEqual(0);
-      expect(weights[index] / total).toBeCloseTo(0.005, 8);
-      expect(Number.isInteger(weights[index])).toBe(true);
+    const index = pool.findIndex(entry => entry.modifierType.id === "TM_ECLIPSE_SUN");
+    expect(index).toBeGreaterThanOrEqual(0);
+    expect(weights[index] / total).toBeCloseTo(0.005, 8);
+    expect(Number.isInteger(weights[index])).toBe(true);
+    for (const id of ["ABILITY_SUN_DEVOURER", "ABILITY_MOON_RADIANCE"]) {
+      expect(pool.some(entry => entry.modifierType.id === id)).toBe(false);
     }
   });
   it.each([
@@ -110,13 +109,22 @@ describe("FuQuan night weather", () => {
       expect(game.scene.arena.weatherType).toBe(WeatherType.NONE);
     }
   });
-  it("removes the Bright Moon TM while retaining the Moon Radiance ability machine", async () => {
+  it("removes the Bright Moon TM and routes night-weather learners through their strength tiers", async () => {
     await game.classicMode.startBattle(SpeciesId.PIKACHU);
     expect(modifierTypes).not.toHaveProperty("TM_BRIGHT_MOON");
     expect(game.field.getPlayerPokemon().getCompatibleTms()).not.toContain(MoveId.BRIGHT_MOON);
-    expect(modifierPool[ModifierTier.COMMON].some(entry => entry.modifierType.id === "ABILITY_MOON_RADIANCE")).toBe(
-      true,
-    );
+    for (const abilityId of [AbilityId.SUN_DEVOURER, AbilityId.MOON_RADIANCE]) {
+      const tier = abilityLearnerTiers[abilityId];
+      expect(tier).toBeGreaterThan(ModifierTier.COMMON);
+      const learner = modifierPool[tier]
+        .filter(entry => entry.modifierType.id.startsWith("ABILITY_LEARNER"))
+        .map(entry =>
+          (entry.modifierType as ModifierTypeGenerator).generateType(game.scene.getPlayerParty(), [abilityId]),
+        )
+        .find(type => type instanceof AbilityLearnerModifierType && type.abilityId === abilityId);
+      expect(learner).toBeInstanceOf(AbilityLearnerModifierType);
+      expect(learner?.tier).toBe(tier);
+    }
   });
   it("retains full moon when another holder remains on the field", async () => {
     game.override.ability(AbilityId.NONE).enemyAbility(AbilityId.MOON_RADIANCE);

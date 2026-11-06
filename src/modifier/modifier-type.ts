@@ -5,6 +5,7 @@ import { settings } from "#app/global-settings-manager";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { getPokemonNameWithAffix } from "#app/messages";
 import { activeOverrides } from "#app/overrides";
+import { type AbilityLearnerTier, abilityLearnerTiers } from "#balance/ability-learner-tiers";
 import { EvolutionItem } from "#balance/pokemon-evolutions";
 import { getTmNumber, tmPoolTiers } from "#balance/tm-pool-tiers";
 import { getBerryEffectDescription, getBerryName } from "#data/berry";
@@ -836,6 +837,7 @@ export class AbilityLearnerModifierType extends PokemonModifierType {
     );
 
     this.abilityId = abilityId;
+    this.tier = abilityLearnerTiers[abilityId];
   }
 
   get name(): string {
@@ -1772,19 +1774,22 @@ class TmModifierTypeGenerator extends ModifierTypeGenerator {
  * 特性学习器生成器 - 随机生成一个特性学习器
  */
 class AbilityLearnerModifierTypeGenerator extends ModifierTypeGenerator {
-  constructor() {
+  constructor(tier: AbilityLearnerTier) {
     super((_party: readonly Pokemon[], pregenArgs?: any[]) => {
-      if (pregenArgs && pregenArgs.length === 1 && pregenArgs[0] in AbilityId) {
-        return new AbilityLearnerModifierType(pregenArgs[0] as AbilityId);
-      }
+      // Filter before drawing so the reward's actual rarity matches the ability's strength.
+      const validAbilityIds = getEnumValues(AbilityId).filter(
+        id =>
+          id !== AbilityId.NONE
+          && abilityLearnerTiers[id] === tier
+          && allAbilities[id]
+          && !allAbilities[id].unimplemented,
+      );
 
-      // 获取所有有效的特性ID（排除 NONE 和未实现的特性）
-      const validAbilityIds = Object.values(AbilityId)
-        .filter((id): id is AbilityId => typeof id === "number" && id !== AbilityId.NONE)
-        .filter(id => {
-          const ability = allAbilities[id];
-          return ability && ability.name && !ability.name.endsWith(" (N)");
-        });
+      if (pregenArgs) {
+        return pregenArgs.length === 1 && validAbilityIds.includes(pregenArgs[0])
+          ? new AbilityLearnerModifierType(pregenArgs[0] as AbilityId)
+          : null;
+      }
 
       if (validAbilityIds.length === 0) {
         return null;
@@ -1794,6 +1799,7 @@ class AbilityLearnerModifierTypeGenerator extends ModifierTypeGenerator {
       const randIndex = randSeedInt(validAbilityIds.length);
       return new AbilityLearnerModifierType(validAbilityIds[randIndex]);
     });
+    this.tier = tier;
   }
 }
 
@@ -2097,6 +2103,13 @@ export type GeneratorModifierOverride = {
       name: keyof Pick<typeof modifierTypeInitObj, "TM_COMMON" | "TM_GREAT" | "TM_ULTRA">;
       type?: MoveId;
     }
+  | {
+      name: keyof Pick<
+        typeof modifierTypeInitObj,
+        "ABILITY_LEARNER" | "ABILITY_LEARNER_GREAT" | "ABILITY_LEARNER_ULTRA" | "ABILITY_LEARNER_ROGUE"
+      >;
+      type?: AbilityId;
+    }
 );
 
 /** Type used to construct modifiers and held items for overriding purposes. */
@@ -2306,7 +2319,10 @@ const modifierTypeInitObj = Object.freeze({
   MEMORY_MUSHROOM: () => new RememberMoveModifierType("modifierType:ModifierType.MEMORY_MUSHROOM", "big_mushroom"),
 
   // 特性学习器 - 从商店掉落中随机获得，可教授宝可梦新特性
-  ABILITY_LEARNER: () => new AbilityLearnerModifierTypeGenerator(),
+  ABILITY_LEARNER: () => new AbilityLearnerModifierTypeGenerator(ModifierTier.COMMON),
+  ABILITY_LEARNER_GREAT: () => new AbilityLearnerModifierTypeGenerator(ModifierTier.GREAT),
+  ABILITY_LEARNER_ULTRA: () => new AbilityLearnerModifierTypeGenerator(ModifierTier.ULTRA),
+  ABILITY_LEARNER_ROGUE: () => new AbilityLearnerModifierTypeGenerator(ModifierTier.ROGUE),
 
   // 回忆咖啡 - 商店贩售道具，可恢复本局习得过的特性
   MEMORY_COFFEE: () => new RememberAbilityModifierType("big_mushroom"),

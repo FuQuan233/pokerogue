@@ -128,16 +128,16 @@ function initCommonModifierPool() {
     new WeightedModifierType(modifierTypes.TEMP_STAT_STAGE_BOOSTER, 4),
     new WeightedModifierType(modifierTypes.BERRY, 2),
     new WeightedModifierType(modifierTypes.TM_COMMON, 2),
-    // 特性学习器 - 权重约为COMMON池总权重(约42)的十分之一
+    // Only COMMON abilities can roll here; stronger learners have their own rarity pools.
     new WeightedModifierType(
       modifierTypes.ABILITY_LEARNER,
       () => (globalScene.gameMode.isClassic ? 4 : 0), // 仅经典模式，权重4
       4,
     ),
   ];
-  // Keep integer draw thresholds: ordinary items occupy 197 shares, and each night item one share.
-  // Thus each remaining night-weather item has 1 / (197 + 3) = 0.5% of COMMON's current weight.
-  const ordinaryWeightScale = 197;
+  // Keep integer draw thresholds and the Eclipse Sun TM at 1 / (199 + 1) = 0.5%.
+  // Night-weather abilities now use the tiered learner pools instead of separate COMMON drops.
+  const ordinaryWeightScale = 199;
   const nightWeight: WeightedModifierTypeWeightFunc = (party, rerollCount = 0) =>
     ordinaryPool.reduce(
       (sum, entry) => sum + (typeof entry.weight === "function" ? entry.weight(party, rerollCount) : entry.weight),
@@ -154,8 +154,6 @@ function initCommonModifierPool() {
   }
   modifierPool[ModifierTier.COMMON] = [
     ...ordinaryPool,
-    new WeightedModifierType(modifierTypes.ABILITY_SUN_DEVOURER, nightWeight, nightMaxWeight),
-    new WeightedModifierType(modifierTypes.ABILITY_MOON_RADIANCE, nightWeight, nightMaxWeight),
     new WeightedModifierType(modifierTypes.TM_ECLIPSE_SUN, nightWeight, nightMaxWeight),
   ].map(m => {
     m.setTier(ModifierTier.COMMON);
@@ -318,6 +316,7 @@ function initGreatModifierPool() {
     ),
     new WeightedModifierType(modifierTypes.SOOTHE_BELL, 2),
     new WeightedModifierType(modifierTypes.TM_GREAT, 3),
+    new WeightedModifierType(modifierTypes.ABILITY_LEARNER_GREAT, () => (globalScene.gameMode.isClassic ? 4 : 0), 4),
     new WeightedModifierType(
       modifierTypes.MEMORY_MUSHROOM,
       () => {
@@ -608,6 +607,9 @@ function initUltraModifierPool() {
     new WeightedModifierType(modifierTypes.SELF_HEAL_SCROLL, 3),
     new WeightedModifierType(modifierTypes.QUICK_STRIKE_SCROLL, 3),
     new WeightedModifierType(modifierTypes.TM_ULTRA, 11),
+    new WeightedModifierType(modifierTypes.ABILITY_LEARNER_ULTRA, () => (globalScene.gameMode.isClassic ? 4 : 0), 4),
+    // Preserve this special learner's availability outside classic without a second classic drop source.
+    new WeightedModifierType(modifierTypes.ABILITY_SUN_DEVOURER, () => (globalScene.gameMode.isClassic ? 0 : 4), 4),
     new WeightedModifierType(modifierTypes.RARER_CANDY, 4),
     new WeightedModifierType(modifierTypes.GOLDEN_PUNCH, skipInLastClassicWaveOrDefault(2)),
     new WeightedModifierType(modifierTypes.IV_SCANNER, skipInLastClassicWaveOrDefault(4)),
@@ -645,6 +647,8 @@ function initRogueModifierPool() {
     new WeightedModifierType(modifierTypes.SOUL_DEW, 7),
     new WeightedModifierType(modifierTypes.CATCHING_CHARM, () => (globalScene.gameMode.isClassic ? 0 : 4), 4),
     new WeightedModifierType(modifierTypes.ABILITY_CHARM, skipInClassicAfterWave(189, 6)),
+    new WeightedModifierType(modifierTypes.ABILITY_LEARNER_ROGUE, () => (globalScene.gameMode.isClassic ? 4 : 0), 4),
+    new WeightedModifierType(modifierTypes.ABILITY_MOON_RADIANCE, () => (globalScene.gameMode.isClassic ? 0 : 4), 4),
     new WeightedModifierType(modifierTypes.FOCUS_BAND, 5),
     new WeightedModifierType(modifierTypes.KINGS_ROCK, 3),
     new WeightedModifierType(modifierTypes.LOCK_CAPSULE, () => (globalScene.gameMode.isClassic ? 0 : 3)),
