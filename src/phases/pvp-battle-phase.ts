@@ -13,6 +13,7 @@ import * as Modifier from "#modifiers/modifier";
 import { ModifierData } from "#system/modifier-data";
 import { PokemonData } from "#system/pokemon-data";
 import { TrainerData } from "#system/trainer-data";
+import { applySessionVersionMigration } from "#system/version-converter";
 import type { RunEntry, SessionSaveData } from "#types/save-data";
 
 /** Reconstruct two independent copies; even a self-challenge must not share IDs or mutable data. */
@@ -42,8 +43,10 @@ export async function preparePvpBattle(
     [opponentRun, false],
   ] as const) {
     const ids = new Map<number, number>();
-    for (const saved of run.entry.party) {
-      const raw = JSON.parse(JSON.stringify(saved));
+    // Remote teams and team codes bypass the local session parser. Migrate a copy only.
+    const snapshot = JSON.parse(JSON.stringify(run.entry));
+    applySessionVersionMigration(snapshot);
+    for (const raw of snapshot.party) {
       const id = nextId++;
       ids.set(raw.id, id);
       Object.assign(raw, { id, player, boss: false, bossSegments: 0, peoplePowerApplied: false, status: null });
@@ -60,7 +63,7 @@ export async function preparePvpBattle(
         battle.enemyParty.push(pokemon);
       }
     }
-    for (const saved of run.entry.modifiers) {
+    for (const saved of snapshot.modifiers) {
       const data = new ModifierData(JSON.parse(JSON.stringify(saved)), player);
       const modifierConstructor = Modifier[data.className];
       if (!modifierConstructor || !(modifierConstructor.prototype instanceof Modifier.PersistentModifier)) {
@@ -132,17 +135,14 @@ export class PvPBattlePhase extends Phase {
     } catch (error) {
       globalScene.reset();
       await globalScene.ui.setMode(UiMode.MESSAGE);
-      globalScene.ui.showText(
-        `无法开始 PVP：${error instanceof Error ? error.message : "队伍加载失败"}`,
-        null,
-        () => {
+      globalScene.ui.showText(`无法开始 PVP：${error instanceof Error ? error.message : "队伍加载失败"}`, {
+        prompt: true,
+        callback: () => {
           globalScene.phaseManager.clearPhaseQueue();
           globalScene.phaseManager.pushNew("TitlePhase");
           this.end();
         },
-        null,
-        true,
-      );
+      });
     }
   }
 }

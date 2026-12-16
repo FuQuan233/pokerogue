@@ -62,6 +62,24 @@ describe("Asynchronous PVP snapshots", () => {
     expect(() => encodePvpTeam(run, "test")).toThrow();
   });
 
+  it("migrates a legacy team code on both sides without rewriting the source code", async () => {
+    await game.classicMode.startBattle(SpeciesId.SNORLAX);
+    const old = snapshot();
+    old.entry.gameVersion = "1.12.1.0";
+    const slots = old.entry.party[0].customPokemonData;
+    slots.ability = 319;
+    slots.passive = 320;
+    slots.learnedAbilities = [319, 320, 321, 322];
+    const team = decodePvpTeam(encodePvpTeam(old, "测试")).runEntry;
+    await preparePvpBattle(team, team, "测试");
+    for (const p of [game.scene.getPlayerParty()[0], game.scene.getEnemyParty()[0]]) {
+      expect(p.customPokemonData.ability).toBe(AbilityId.SUN_DEVOURER);
+      expect(p.customPokemonData.passive).toBe(AbilityId.MOON_RADIANCE);
+      expect(p.customPokemonData.learnedAbilities).toEqual([321, 322, 323, 324]);
+    }
+    expect(team.entry.party[0].customPokemonData.learnedAbilities).toEqual([319, 320, 321, 322]);
+  });
+
   it("restores fusion, custom slots, moves and held items on both sides without changing the source", async () => {
     game.override.startingHeldItems([{ name: "LEFTOVERS", count: 2 }]);
     await game.classicMode.startBattle(SpeciesId.CHARIZARD, SpeciesId.VENUSAUR);

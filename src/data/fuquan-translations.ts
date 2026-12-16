@@ -28,6 +28,10 @@ export function registerFuquanTranslations(instance: i18n): void {
   // fallback in the main repo; never depend on an untracked legacy locales directory.
   // Existing upstream translations win, including future translation updates.
   for (const language of ["zh-Hans", "zh-Hant"]) {
+    // The private versions have different stat drops and Full Moon behavior.
+    for (const key of ["makeItRain", "lunarDance"] as const) {
+      instance.addResource(language, "move", key + ".effect", chineseFallbacks.move[key].effect);
+    }
     for (const [namespace, resources] of Object.entries(chineseFallbacks)) {
       fillChineseFallbacks(instance, language, namespace, resources);
     }

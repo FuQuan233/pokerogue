@@ -14,12 +14,13 @@ import { Challenges } from "#enums/challenges";
 import { PlayerGender } from "#enums/player-gender";
 import { PokemonType, type RegularPokemonType } from "#enums/pokemon-type";
 import { getShortenedStatKey, Stat } from "#enums/stat";
+import type { Modifier } from "#modifiers/modifier";
 import { TurnHeldItemTransferModifier } from "#modifiers/modifier";
 import type { ConditionFn } from "#types/common";
 import { isNuzlockeChallenge } from "#utils/challenge-utils";
-import { NumberHolder } from "#utils/common";
+import type { NumberHolder } from "#utils/common";
+import type { ValueHolder } from "#utils/value-holder";
 import i18next from "i18next";
-import type { Modifier } from "typescript";
 
 export enum AchvTier {
   COMMON,
@@ -131,12 +132,12 @@ export class RibbonAchv extends Achv {
 export class DamageAchv extends Achv {
   private readonly damageAmount: number;
   // intentionally overwriting base property
-  protected declare readonly conditionFunc: ConditionFn<[number | NumberHolder]>;
+  declare protected readonly conditionFunc: ConditionFn<[number | NumberHolder]>;
 
   constructor(localizationKey: string, damageAmount: number, iconImage: string, score: number) {
     super(localizationKey, iconImage, score);
     this.conditionFunc = (args: [NumberHolder | number]) =>
-      (args[0] instanceof NumberHolder ? args[0].value : args[0]) >= this.damageAmount;
+      (typeof args[0] === "number" ? args[0] : args[0].value) >= this.damageAmount;
     this.damageAmount = damageAmount;
   }
 
@@ -150,12 +151,12 @@ export class DamageAchv extends Achv {
 
 export class HealAchv extends Achv {
   private readonly healAmount: number;
-  protected declare readonly conditionFunc: ConditionFn<[number | NumberHolder]>;
+  declare protected readonly conditionFunc: ConditionFn<[number | NumberHolder]>;
 
   constructor(localizationKey: string, healAmount: number, iconImage: string, score: number) {
     super(localizationKey, iconImage, score);
     this.conditionFunc = (args: [number | NumberHolder]) =>
-      (args[0] instanceof NumberHolder ? args[0].value : args[0]) >= this.healAmount;
+      (typeof args[0] === "number" ? args[0] : args[0].value) >= this.healAmount;
     this.healAmount = healAmount;
   }
 
@@ -176,7 +177,8 @@ export class LevelAchv extends Achv {
       localizationKey,
       iconImage,
       score,
-      (args: any[]) => (args[0] instanceof NumberHolder ? args[0].value : args[0]) >= this.level,
+      (args: [ValueHolder<number> | number, ...any[]]) =>
+        (typeof args[0] === "number" ? args[0] : args[0].value) >= this.level,
     );
     this.level = level;
   }
@@ -299,7 +301,7 @@ export const achvs = {
   DAILY_VICTORY: new Achv("dailyVictory", "calendar", 100),
   FRESH_START: new ChallengeAchv(
     "freshStart",
-    "reviver_seed",
+    "fresh_start_ribbon",
     100,
     c =>
       c instanceof FreshStartChallenge
@@ -315,11 +317,16 @@ export const achvs = {
   ),
   INVERSE_BATTLE: new ChallengeAchv(
     "inverseBattle",
-    "inverse",
+    "inverse_ribbon",
     100,
     c => c instanceof InverseBattleChallenge && c.value > 0,
   ),
-  FLIP_STATS: new ChallengeAchv("flipStats", "dubious_disc", 100, c => c instanceof FlipStatChallenge && c.value > 0),
+  FLIP_STATS: new ChallengeAchv(
+    "flipStats",
+    "flip_stats_ribbon",
+    100,
+    c => c instanceof FlipStatChallenge && c.value > 0,
+  ),
   MONO_GEN_ONE_VICTORY: new ChallengeAchv(
     "monoGenOne",
     "ribbon_gen1",
@@ -619,7 +626,7 @@ export const achvs = {
   ),
   FLIP_INVERSE: new ChallengeAchv(
     "flipInverse",
-    "cracked_pot",
+    "inverse",
     50,
     ch =>
       ch instanceof FlipStatChallenge

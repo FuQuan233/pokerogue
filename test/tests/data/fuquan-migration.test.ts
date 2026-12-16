@@ -89,6 +89,6 @@ describe("FuQuan migration", () => {
     const fetch = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetch);
     await new PokerogueAccountApi("https://example.test").getInfo();
-    expect(new Headers(fetch.mock.calls[0][1].headers).get("PKR-Client-Version")).toBe("1.12.1.0");
+    expect(new Headers(fetch.mock.calls[0][1].headers).get("PKR-Client-Version")).toBe("1.12.3.0");
   });
 });

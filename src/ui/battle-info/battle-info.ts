@@ -13,6 +13,7 @@ import { addTextObject } from "#ui/text";
 import { fixedInt, getLocalizedSpriteKey, getShinyDescriptor } from "#utils/common";
 import { getPokemonTypeLocaleKey } from "#utils/i18n";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 /**
  * Parameters influencing the position of elements within the battle info container
@@ -78,8 +79,6 @@ export abstract class BattleInfo extends Phaser.GameObjects.Container {
   protected type3Icon: Phaser.GameObjects.Sprite;
   protected type4Icon: Phaser.GameObjects.Sprite;
   protected expBar: Phaser.GameObjects.Image;
-
-  public expMaskRect: Phaser.GameObjects.Graphics;
 
   protected statsContainer: Phaser.GameObjects.Container;
   protected statsBox: Phaser.GameObjects.Sprite;
@@ -468,7 +467,8 @@ export abstract class BattleInfo extends Phaser.GameObjects.Container {
 
     this.teraIcon
       .setVisible(ty !== PokemonType.UNKNOWN)
-      .setTintFill(Phaser.Display.Color.GetColor(...getTypeRgb(ty)))
+      .setTint(Phaser.Display.Color.GetColor(...getTypeRgb(ty)))
+      .setTintMode(Phaser.TintModes.FILL)
       .setPositionRelative(this.nameText, this.nameText.displayWidth + this.genderText.displayWidth + 1, 2);
     this.lastTeraType = ty;
 
@@ -483,7 +483,7 @@ export abstract class BattleInfo extends Phaser.GameObjects.Container {
 
     // Set type1 texture based on count
     this.type1Icon
-      .setTexture(`${prefix}_type${types.length > 1 ? "1" : ""}`)
+      .setTexture(getLocalizedSpriteKey(`${prefix}_type${types.length > 1 ? "1" : ""}`))
       .setFrame(PokemonType[types[0]].toLowerCase());
 
     this.type2Icon.setVisible(types.length > 1);
@@ -491,16 +491,16 @@ export abstract class BattleInfo extends Phaser.GameObjects.Container {
     this.type4Icon.setVisible(types.length > 3);
 
     if (types.length > 1) {
-      this.type2Icon.setTexture(`${prefix}_type2`).setFrame(PokemonType[types[1]].toLowerCase());
+      this.type2Icon.setTexture(getLocalizedSpriteKey(`${prefix}_type2`)).setFrame(PokemonType[types[1]].toLowerCase());
     }
     if (types.length > 2) {
       // For 3 types, type3 uses single type texture; for 4 types, it uses type1 texture
       this.type3Icon
-        .setTexture(`${prefix}_type${types.length > 3 ? "1" : ""}`)
+        .setTexture(getLocalizedSpriteKey(`${prefix}_type${types.length > 3 ? "1" : ""}`))
         .setFrame(PokemonType[types[2]].toLowerCase());
     }
     if (types.length > 3) {
-      this.type4Icon.setTexture(`${prefix}_type2`).setFrame(PokemonType[types[3]].toLowerCase());
+      this.type4Icon.setTexture(getLocalizedSpriteKey(`${prefix}_type2`)).setFrame(PokemonType[types[3]].toLowerCase());
     }
   }
 

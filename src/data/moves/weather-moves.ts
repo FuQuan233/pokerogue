@@ -54,7 +54,7 @@ export function getWeatherMove(user: Pokemon, original: Move): Move {
     const result = new SelfStatusMove(original.id, PokemonType.PSYCHIC, -1, original.pp, -1, 0, 9)
       .attr(FullMoonPartyRestoreAttr)
       .danceMove()
-      .triageMove();
+      .healingMove();
     result.effect = "使用者不会倒下，立即使队伍中所有宝可梦（包括倒下者）的HP、PP和异常状态全部恢复。";
     return result;
   }

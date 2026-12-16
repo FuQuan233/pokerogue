@@ -11,7 +11,7 @@ import { allMoves, modifierTypes } from "#data/data-lists";
 import { getLevelTotalExp } from "#data/exp";
 import { SpeciesFormChangeItemTrigger } from "#data/form-change-triggers";
 import { MAX_PER_TYPE_POKEBALLS } from "#data/pokeball";
-import { CustomPokemonData } from "#data/pokemon/pokemon-data";
+import { CustomPokemonData } from "#data/pokemon-data";
 import { getStatusEffectHealText } from "#data/status-effect";
 import { AbilityId } from "#enums/ability-id";
 import { BattlerTagType } from "#enums/battler-tag-type";
@@ -57,6 +57,7 @@ import { hslToHex } from "#utils/color-utils";
 import { BooleanHolder, NumberHolder, randSeedFloat, toDmgValue } from "#utils/common";
 import { getModifierType } from "#utils/modifier-utils";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 export type ModifierPredicate = (modifier: Modifier) => boolean;
 
@@ -200,7 +201,7 @@ export abstract class PersistentModifier extends Modifier {
   /** This field does not exist at runtime and must not be used.
    * Its sole purpose is to ensure that typescript is able to properly narrow when the `is` method is called.
    */
-  private declare _: never;
+  declare private _: never;
 
   constructor(type: ModifierType, stackCount = 1) {
     super(type);
@@ -469,7 +470,7 @@ export abstract class LapsingPersistentModifier extends PersistentModifier {
  * temporarily increases the chance of a double battle.
  */
 export class DoubleBattleChanceBoosterModifier extends LapsingPersistentModifier {
-  public declare type: DoubleBattleChanceBoosterModifierType;
+  declare public type: DoubleBattleChanceBoosterModifierType;
 
   match(modifier: Modifier): boolean {
     return modifier instanceof DoubleBattleChanceBoosterModifier && modifier.getMaxBattles() === this.getMaxBattles();
@@ -937,7 +938,7 @@ export class EvoTrackerModifier extends PokemonHeldItemModifier {
  * Currently used by Shuckle Juice item
  */
 export class PokemonBaseStatTotalModifier extends PokemonHeldItemModifier {
-  public declare type: PokemonBaseStatTotalModifierType;
+  declare public type: PokemonBaseStatTotalModifierType;
   public isTransferable = false;
   public statModifier: 10 | -15;
 
@@ -2149,7 +2150,7 @@ export class AttackTypeBoosterModifier extends PokemonHeldItemModifier {
     return (
       super.shouldApply(pokemon, moveType, movePower)
       && typeof moveType === "number"
-      && movePower instanceof NumberHolder
+      && movePower != null
       && this.moveType === moveType
     );
   }
@@ -2731,7 +2732,7 @@ export abstract class ConsumablePokemonModifier extends ConsumableModifier {
 }
 
 export class TerastallizeModifier extends ConsumablePokemonModifier {
-  public declare type: TerastallizeModifierType;
+  declare public type: TerastallizeModifierType;
   public teraType: PokemonType;
 
   constructor(type: TerastallizeModifierType, pokemonId: number, teraType: PokemonType) {
@@ -2974,7 +2975,7 @@ export class PokemonLevelIncrementModifier extends ConsumablePokemonModifier {
 }
 
 export class TmModifier extends ConsumablePokemonModifier {
-  public declare type: TmModifierType;
+  declare public type: TmModifierType;
 
   /**
    * Applies {@linkcode TmModifier}
@@ -3024,7 +3025,7 @@ export class RememberMoveModifier extends ConsumablePokemonModifier {
  * 特性学习器修改器 - 用于教授宝可梦新特性
  */
 export class AbilityLearnerModifier extends ConsumablePokemonModifier {
-  public declare type: AbilityLearnerModifierType;
+  declare public type: AbilityLearnerModifierType;
   public abilitySlotIndex: number;
 
   constructor(type: AbilityLearnerModifierType, pokemonId: number, abilitySlotIndex: number) {
@@ -3250,7 +3251,7 @@ export class RememberAbilityModifier extends ConsumablePokemonModifier {
 }
 
 export class EvolutionItemModifier extends ConsumablePokemonModifier {
-  public declare type: EvolutionItemModifierType;
+  declare public type: EvolutionItemModifierType;
   /**
    * Applies {@linkcode EvolutionItemModifier}
    * @param playerPokemon The {@linkcode PlayerPokemon} that should evolve via item
@@ -3260,13 +3261,13 @@ export class EvolutionItemModifier extends ConsumablePokemonModifier {
     let matchingEvolution = speciesDataRegistry.hasEvolutions(playerPokemon.species.speciesId)
       ? speciesDataRegistry
           .getEvolutions(playerPokemon.species.speciesId)
-          .find(e => e.evoItem === this.type.evolutionItem && e.validate(playerPokemon, false, e.item!))
+          .find(e => e.item === this.type.evolutionItem && e.validate(playerPokemon, false, e.item))
       : null;
 
     if (!matchingEvolution && playerPokemon.isFusion()) {
       matchingEvolution = speciesDataRegistry
         .getEvolutions(playerPokemon.fusionSpecies!.speciesId)
-        .find(e => e.evoItem === this.type.evolutionItem && e.validate(playerPokemon, true, e.item!));
+        .find(e => e.item === this.type.evolutionItem && e.validate(playerPokemon, true, e.item));
       if (matchingEvolution) {
         matchingEvolution = new FusionSpeciesFormEvolution(playerPokemon.species.speciesId, matchingEvolution);
       }
@@ -3415,7 +3416,7 @@ export class ExpBoosterModifier extends PersistentModifier {
 }
 
 export class PokemonExpBoosterModifier extends PokemonHeldItemModifier {
-  public declare type: PokemonExpBoosterModifierType;
+  declare public type: PokemonExpBoosterModifierType;
 
   private boostMultiplier: number;
 
@@ -3512,7 +3513,7 @@ export class ExpBalanceModifier extends PersistentModifier {
 }
 
 export class PokemonFriendshipBoosterModifier extends PokemonHeldItemModifier {
-  public declare type: PokemonFriendshipBoosterModifierType;
+  declare public type: PokemonFriendshipBoosterModifierType;
 
   matchType(modifier: Modifier): boolean {
     return modifier instanceof PokemonFriendshipBoosterModifier;
@@ -3569,7 +3570,7 @@ export class PokemonNatureWeightModifier extends PokemonHeldItemModifier {
 }
 
 export class PokemonMoveAccuracyBoosterModifier extends PokemonHeldItemModifier {
-  public declare type: PokemonMoveAccuracyBoosterModifierType;
+  declare public type: PokemonMoveAccuracyBoosterModifierType;
   private accuracyAmount: number;
 
   constructor(type: PokemonMoveAccuracyBoosterModifierType, pokemonId: number, accuracy: number, stackCount?: number) {
@@ -3621,7 +3622,7 @@ export class PokemonMoveAccuracyBoosterModifier extends PokemonHeldItemModifier 
 }
 
 export class PokemonMultiHitModifier extends PokemonHeldItemModifier {
-  public declare type: PokemonMultiHitModifierType;
+  declare public type: PokemonMultiHitModifierType;
 
   matchType(modifier: Modifier): boolean {
     return modifier instanceof PokemonMultiHitModifier;
@@ -3702,7 +3703,7 @@ export class PokemonMultiHitModifier extends PokemonHeldItemModifier {
 }
 
 export class PokemonFormChangeItemModifier extends PokemonHeldItemModifier {
-  public declare type: FormChangeItemModifierType;
+  declare public type: FormChangeItemModifierType;
   public formChangeItem: FormChangeItem;
   public active: boolean;
   public isTransferable = false;
@@ -3871,7 +3872,7 @@ export class MoneyInterestModifier extends PersistentModifier {
       moneyAmount: formattedMoneyAmount,
       typeName: this.type.name,
     });
-    globalScene.phaseManager.queueMessage(message, undefined, true);
+    globalScene.phaseManager.queueMessage(message, { prompt: true });
 
     return true;
   }

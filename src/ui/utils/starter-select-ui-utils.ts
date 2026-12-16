@@ -18,8 +18,7 @@ import { GameModes } from "#enums/game-modes";
 import type { MoveId } from "#enums/move-id";
 import { Nature } from "#enums/nature";
 import { RibbonData } from "#system/ribbon-data";
-import type { DexEntry } from "#types/dex-data";
-import type { DexAttrProps, StarterDataEntry, StarterPreferences } from "#types/save-data";
+import type { DexAttrProps, DexEntry, StarterDataEntry, StarterPreferences } from "#types/save-data";
 import type { DefinedSpeciesDetails, SpeciesDetails } from "#types/starter-select-types";
 import type { StarterSpeciesId } from "#types/starter-species-id";
 import { SortCriteria, type SortDirection } from "#ui/dropdown";
@@ -53,10 +52,9 @@ export function isValueReductionAvailable(speciesId: number, gameData = globalSc
  */
 export function isSameSpeciesEggAvailable(speciesId: number, gameData = globalScene.gameData): boolean {
   const starterId = speciesDataRegistry.getStarter(speciesId);
-  const hatchCount = gameData.dexData[starterId].hatchedCount;
   return (
     gameData.starterData[starterId].candyCount
-    >= getSameSpeciesEggCandyCounts(speciesDataRegistry.getStarterEconomyCost(starterId), hatchCount)
+    >= getSameSpeciesEggCandyCounts(speciesDataRegistry.getStarterEconomyCost(starterId))
   );
 }
 
@@ -498,6 +496,7 @@ export function getStarterMoves(starterId: StarterSpeciesId, formIndex: number):
   const { starterDataEntry } = getStarterData(starterId);
 
   const levelMoves = speciesDataRegistry.getLevelMoves(starterId, formIndex);
+  applyChallenges(ChallengeType.LEVEL_UP_MOVESET, speciesDataRegistry.getSpecies(starterId), levelMoves);
   for (const [level, moveId] of levelMoves) {
     if (level > 0 && level <= 5) {
       starterMoves.push(moveId);

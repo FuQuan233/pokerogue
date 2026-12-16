@@ -1,6 +1,7 @@
 import { timedEventManager } from "#app/global-event-manager";
 import { namespaceMap } from "#app/i18n-namespace-map";
 import { registerFuquanTranslations } from "#data/fuquan-translations";
+import { GRAMMAR_POST_PROCESSORS, registerGrammarFormatters } from "#grammar";
 import { SUPPORTED_LANGUAGES } from "#system/supported-languages";
 import { getCachedUrl } from "#utils/fetch-utils";
 import { refreshLoadedFonts } from "#utils/font-refresh";
@@ -91,7 +92,9 @@ const fonts: LoadingFontFaceProperty[] = [
     extraOptions: { sizeAdjust: "40%" },
   },
   {
-    face: new FontFace("pkmnems", "url(./fonts/terrible-thaifix.ttf)", { unicodeRange: unicodeRanges.thai }),
+    face: new FontFace("pkmnems", `url(${getCachedUrl("./fonts/terrible-thaifix.ttf")})`, {
+      unicodeRange: unicodeRanges.thai,
+    }),
     extraOptions: { sizeAdjust: "133%" },
   },
 ];
@@ -131,6 +134,33 @@ function i18nMoneyFormatter(amount: any): string {
   return `@[MONEY]{${i18next.t("common:money", { amount })}}`;
 }
 
+/**
+ * Maps language codes to the ones configured in i18next.
+ * @remarks
+ * Used to fix language auto-detection when multiple language codes are specified in he browser's supported language list, \
+ * but earlier entries don't have an exact match in the configured list of languages.
+ *
+ * If the browser's supported languages list is `["zh-CN", "ko"]`, then without a mapping from "zh-CN" to "zh-Hans" \
+ * the auto-detection would select Korean instead of Simplified Chinese
+ * even though Simplified Chinese is specified earlier in the supported languages list.
+ * @param lang - The language code to convert
+ * @returns The normalized language code
+ */
+function convertDetectedLanguage(lang: string): string {
+  switch (lang) {
+    case "zh-CN":
+    case "zh-SG":
+    case "zh-Hans-CN":
+      return "zh-Hans";
+    case "zh-TW":
+    case "zh-HK":
+    case "zh-MO":
+    case "zh-Hant-TW":
+      return "zh-Hant";
+  }
+  return lang;
+}
+
 // #endregion Functions
 
 // populated during post-processing in `plugins/vite/namespaces-i18n-plugin.ts`
@@ -151,6 +181,10 @@ const nsEn: string[] = [];
  *    The expected format for the file-name is kebab-case (see https://developer.mozilla.org/en-US/docs/Glossary/Kebab_case).
  *    If you want the namespace name to be different from the file name, configure it in `src/i18n-namespace-map.ts`.
  */
+
+for (const processor of GRAMMAR_POST_PROCESSORS) {
+  i18next.use(processor);
+}
 
 await i18next
   .use(HttpBackend)
@@ -180,6 +214,7 @@ await i18next
       },
       defaultNS: "menu",
       detection: {
+        convertDetectedLanguage,
         lookupLocalStorage: "prLang",
         caches: ["localStorage"],
         order: ["localStorage", "navigator"],
@@ -197,10 +232,12 @@ await i18next
         // which will be important once we get said strong typing set up correctly.
         skipOnVariables: true,
       },
-      postProcess: ["korean-postposition"],
+      postProcess: ["korean-postposition", ...GRAMMAR_POST_PROCESSORS.map(processor => processor.name)],
+      postProcessPassResolved: true,
     },
     () => {
       i18next.services.formatter?.add("money", i18nMoneyFormatter);
+      registerGrammarFormatters((name, formatter) => i18next.services.formatter?.add(name, formatter));
       initFonts(localStorage.getItem("prLang") ?? undefined);
     },
   );

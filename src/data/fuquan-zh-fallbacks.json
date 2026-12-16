@@ -1170,10 +1170,7 @@
   },
   "challenges": {
     "category": {
-      "randomizer": "随机化",
-      "challenge": "挑战",
-      "nuzlocke": "硬核挑战",
-      "misc": "其他"
+      "randomizer": "随机化"
     },
     "abilityRandomizer": {
       "name": "随机特性",
@@ -1207,7 +1204,7 @@
     "pleaseTryAgainLater": "请稍后重试。"
   },
   "migrators": {
-    "eggCompensation": "由于 v1.12.0.0 版本的错误，你的存档可能丢失了异色宝可梦。\n作为补偿，你获得了 {{eggCount}} 个必定孵出异色宝可梦的蛋。"
+    "eggCompensation_other": "由于 v1.12.0.0 版本的错误，你的存档可能丢失了异色宝可梦。\n作为补偿，你获得了 {{eggCount}} 个必定孵出异色宝可梦的蛋。"
   },
   "partyUiHandler": {
     "noFaintedPokemon": "无法选择已倒下的宝可梦！"
@@ -1225,10 +1222,15 @@
     "highContrast": "高对比度",
     "configure": "配置",
     "buttonDevCustom": "自定义开发功能",
-    "dexForDevs": "完全解锁图鉴（开发用）"
+    "dexForDevs": "完全解锁图鉴（开发用）",
+    "allowOriginalMusic": "允许播放原创音乐"
   },
   "bgmName": {
-    "swamp": "Faces in the Clouds - 揭秘者"
+    "swamp": "Faces in the Clouds - 揭秘者",
+    "bw/victoryChampion": "黑白 · 战胜冠军",
+    "bw/victoryGym": "黑白 · 战胜道馆馆主",
+    "bw/victoryTeamPlasma": "黑白 · 战胜等离子队",
+    "bw/victoryTrainer": "黑白 · 战胜训练家"
   },
   "splashMessages": {
     "featuringYourFriendMalamar": "你的朋友乌贼王登场！",
@@ -1254,6 +1256,13 @@
     "prideMonth": {
       "happyPrideMonth": "骄傲月快乐！",
       "alwaysPridefulHere": "在这里，永远骄傲！"
+    }
+  },
+  "mysteryEncounters/fieryFallout": {
+    "option": {
+      "2": {
+        "noneBurned": "幸好，恶劣的环境没有给队伍留下任何后遗症。"
+      }
     }
   }
 }

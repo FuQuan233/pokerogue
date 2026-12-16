@@ -71,7 +71,7 @@ describe("Tubaoqiu independent starter chain", () => {
     expect(cost).toBe(2);
     expect(getPassiveCandyCount(cost)).toBe(40);
     expect(getValueReductionCandyCounts(cost)).toEqual([25, 60]);
-    expect(getSameSpeciesEggCandyCounts(cost, 0)).toBe(30);
+    expect(getSameSpeciesEggCandyCounts(cost)).toBe(20);
     expect(speciesDataRegistry.getEggTier(id)).toBe(EggTier.COMMON);
     expect(speciesEggMoves[id]).toEqual([MoveId.PRECIPICE_BLADES, MoveId.ICE_BEAM, MoveId.SLACK_OFF, MoveId.FOLLOW_ME]);
     expect(data.levelMoves).toEqual([
@@ -233,23 +233,22 @@ describe("Tubaoqiu independent starter chain", () => {
     }
   });
 
-  it.each([
-    MoveId.EARTHQUAKE,
-    MoveId.ICE_BEAM,
-    MoveId.WATER_GUN,
-  ])("applies power boosts only to Ground/Ice (%i)", async moveId => {
-    await game.classicMode.startBattle(id);
-    const pokemon = game.field.getPlayerPokemon();
-    const power = new NumberHolder(100);
-    applyAbAttrs("MovePowerBoostAbAttr", {
-      pokemon,
-      opponent: game.field.getEnemyPokemon(),
-      move: allMoves[moveId],
-      power,
-      simulated: true,
-    });
-    expect(power.value).toBe(moveId === MoveId.WATER_GUN ? 100 : 150);
-  });
+  it.each([MoveId.EARTHQUAKE, MoveId.ICE_BEAM, MoveId.WATER_GUN])(
+    "applies power boosts only to Ground/Ice (%i)",
+    async moveId => {
+      await game.classicMode.startBattle(id);
+      const pokemon = game.field.getPlayerPokemon();
+      const power = new NumberHolder(100);
+      applyAbAttrs("MovePowerBoostAbAttr", {
+        pokemon,
+        opponent: game.field.getEnemyPokemon(),
+        move: allMoves[moveId],
+        power,
+        simulated: true,
+      });
+      expect(power.value).toBe(moveId === MoveId.WATER_GUN ? 100 : 150);
+    },
+  );
 
   it.each([MoveId.FLAMETHROWER, MoveId.ICE_BEAM])("matches Thick Fat damage reduction (%i)", async move => {
     await game.classicMode.startBattle(id);

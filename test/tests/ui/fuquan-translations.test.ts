@@ -73,7 +73,7 @@ describe("FuQuan Chinese translations", () => {
       }
     }
     expect(instance.t("pokedexUiHandler:prevoRelearnMove", { level: 42 })).toContain("42");
-    expect(instance.t("migrators:eggCompensation", { eggCount: 3 })).toContain("3");
+    expect(instance.t("migrators:eggCompensation", { count: 3, eggCount: 3 })).toContain("3");
   });
 
   it("keeps existing and future upstream Chinese translations, and repairs empty values", async () => {

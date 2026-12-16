@@ -198,7 +198,7 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 | 款待 | `HOSPITALITY` | — |
 | 归零化境 | `TERAFORM_ZERO` | — |
 
-## 黄色：120 项
+## 黄色：122 项
 
 | 特性 | ID | 实现标记 |
 | --- | --- | --- |
@@ -321,6 +321,8 @@ SPDX-License-Identifier: CC-BY-NC-SA-4.0
 | 超级日光 | `MEGA_SOL` | — |
 | 火焰鬃毛 | `FIRE_MANE` | — |
 | 辣椒喷发 | `SPICY_SPRAY` | — |
+| 波导防护 | `AURA_GUARD` | 接触类招式伤害减半，对非接触招式无效。 |
+| 特级 | `SPECIAL_ORDER` | 出场时特攻提高一级。 |
 | 吞日 | `SUN_DEVOURER` | — |
 
 ## 红色：46 项

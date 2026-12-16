@@ -115,7 +115,7 @@ export class CheatSystem {
     } else if (this.matchesSequence(this.NEXT_STRIKE_CODE)) {
       if (globalScene.currentBattle && globalScene.getEnemyField(true).length > 0) {
         globalScene.currentBattle.nextStrikeCheat = true;
-        globalScene.ui.showText("作弊指令：下一次对敌攻击必定先手，目标 HP 清零！", null, () => {}, null, true);
+        globalScene.ui.showText("作弊指令：下一次对敌攻击必定先手，目标 HP 清零！", { prompt: true });
       }
       this.inputSequence = [];
     }
@@ -181,7 +181,7 @@ export class CheatSystem {
       }
     });
 
-    globalScene.ui.showText("作弊指令：所有宝可梦等级+10！", null, () => {}, null, true);
+    globalScene.ui.showText("作弊指令：所有宝可梦等级+10！", { prompt: true });
   }
 
   /**
@@ -191,7 +191,7 @@ export class CheatSystem {
     console.log("[CHEAT] Adding 10000 money");
     globalScene.money += 10000;
     globalScene.updateMoneyText();
-    globalScene.ui.showText("作弊指令：获得 ₽10000！", null, () => {}, null, true);
+    globalScene.ui.showText("作弊指令：获得 ₽10000！", { prompt: true });
   }
 
   /**
@@ -211,7 +211,7 @@ export class CheatSystem {
       pokemon.updateInfo();
     });
 
-    globalScene.ui.showText("作弊指令：所有宝可梦完全恢复！", null, () => {}, null, true);
+    globalScene.ui.showText("作弊指令：所有宝可梦完全恢复！", { prompt: true });
   }
 
   /**

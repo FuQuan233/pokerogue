@@ -63,29 +63,30 @@ describe("FuQuan night weather", () => {
       expect(pool.some(entry => entry.modifierType.id === id)).toBe(false);
     }
   });
-  it.each([
-    ["TM_ECLIPSE_SUN", MoveId.ECLIPSE_SUN, WeatherType.DARK_SKY],
-  ] as const)("learns and uses the dedicated %s TM", async (key, moveId, weather) => {
-    game.override.moveset([MoveId.SPLASH]);
-    await game.classicMode.startBattle(SpeciesId.MAGIKARP);
-    const pokemon = game.field.getPlayerPokemon();
-    const type = modifierTypes[key]().generateType(game.scene.getPlayerParty()) as TmModifierType;
-    expect(type.selectFilter!(pokemon)).toBeNull();
-    expect(type.name).toContain(allMoves[moveId].name);
-    const item = type.newModifier(pokemon) as TmModifier;
-    expect(item).toBeInstanceOf(TmModifier);
-    item.apply(pokemon);
-    game.move.select(MoveId.SPLASH);
-    await game.phaseInterceptor.to("LearnMovePhase");
-    expect(pokemon.getMoveset().some(move => move.moveId === moveId)).toBe(true);
-    expect(type.selectFilter!(pokemon)).not.toBeNull();
-    await game.toNextTurn();
-    game.move.select(moveId);
-    await game.toNextTurn();
-    expect(game.scene.arena.weatherType).toBe(weather);
-    expect(pokemon.getCompatibleTms()).not.toContain(MoveId.THUNDER_CRESCENT_SLASH);
-    expect(pokemon.getCompatibleTms()).not.toContain(MoveId.MOONLIT_BLOODSTORM);
-  });
+  it.each([["TM_ECLIPSE_SUN", MoveId.ECLIPSE_SUN, WeatherType.DARK_SKY]] as const)(
+    "learns and uses the dedicated %s TM",
+    async (key, moveId, weather) => {
+      game.override.moveset([MoveId.SPLASH]);
+      await game.classicMode.startBattle(SpeciesId.MAGIKARP);
+      const pokemon = game.field.getPlayerPokemon();
+      const type = modifierTypes[key]().generateType(game.scene.getPlayerParty()) as TmModifierType;
+      expect(type.selectFilter!(pokemon)).toBeNull();
+      expect(type.name).toContain(allMoves[moveId].name);
+      const item = type.newModifier(pokemon) as TmModifier;
+      expect(item).toBeInstanceOf(TmModifier);
+      item.apply(pokemon);
+      game.move.select(MoveId.SPLASH);
+      await game.phaseInterceptor.to("LearnMovePhase");
+      expect(pokemon.getMoveset().some(move => move.moveId === moveId)).toBe(true);
+      expect(type.selectFilter!(pokemon)).not.toBeNull();
+      await game.toNextTurn();
+      game.move.select(moveId);
+      await game.toNextTurn();
+      expect(game.scene.arena.weatherType).toBe(weather);
+      expect(pokemon.getCompatibleTms()).not.toContain(MoveId.THUNDER_CRESCENT_SLASH);
+      expect(pokemon.getCompatibleTms()).not.toContain(MoveId.MOONLIT_BLOODSTORM);
+    },
+  );
   it.each([
     ["ABILITY_SUN_DEVOURER", AbilityId.SUN_DEVOURER, WeatherType.DARK_SKY],
     ["ABILITY_MOON_RADIANCE", AbilityId.MOON_RADIANCE, WeatherType.FULL_MOON],
@@ -169,7 +170,7 @@ describe("FuQuan night weather", () => {
   it("allows mutual legendary weather replacement but rejects ordinary weather", async () => {
     await game.classicMode.startBattle(SpeciesId.PIKACHU);
     const arena = game.scene.arena;
-    for (const old of [WeatherType.HEAVY_RAIN, WeatherType.HARSH_SUN, WeatherType.STRONG_WINDS]) {
+    for (const old of [WeatherType.HEAVY_RAIN, WeatherType.HARSH_SUN, WeatherType.STRONG_WINDS] as const) {
       arena.weather = new Weather(old);
       expect(arena.trySetWeather(WeatherType.FULL_MOON)).toBe(true);
       for (const ordinary of [WeatherType.RAIN, WeatherType.SUNNY, WeatherType.SNOW, WeatherType.DARK_SKY]) {

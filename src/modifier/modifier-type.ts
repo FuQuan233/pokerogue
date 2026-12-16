@@ -162,6 +162,7 @@ import { getEnumKeys, getEnumValues } from "#utils/enums";
 import { getPokemonTypeLocaleKey } from "#utils/i18n";
 import { getModifierPoolForType, getModifierType } from "#utils/modifier-utils";
 import i18next from "i18next";
+import Phaser from "phaser";
 
 const outputModifierData = false;
 const useMaxWeightForOutput = false;
@@ -1416,30 +1417,8 @@ export class EvolutionItemModifierType extends PokemonModifierType implements Ge
       "",
       EvolutionItem[evolutionItem].toLowerCase(),
       (_type, args) => new EvolutionItemModifier(this, (args[0] as PlayerPokemon).id),
-      (pokemon: PlayerPokemon) => {
-        if (
-          speciesDataRegistry.hasEvolutions(pokemon.species.speciesId)
-          && speciesDataRegistry
-            .getEvolutions(pokemon.species.speciesId)
-            .filter(e => e.validate(pokemon, false, this.evolutionItem)).length > 0
-          && pokemon.getFormKey() !== SpeciesFormKey.GIGANTAMAX
-        ) {
-          return null;
-        }
-        if (
-          pokemon.isFusion()
-          && pokemon.fusionSpecies
-          && speciesDataRegistry.hasEvolutions(pokemon.fusionSpecies.speciesId)
-          && speciesDataRegistry
-            .getEvolutions(pokemon.fusionSpecies.speciesId)
-            .filter(e => e.validate(pokemon, true, this.evolutionItem)).length > 0
-          && pokemon.getFusionFormKey() !== SpeciesFormKey.GIGANTAMAX
-        ) {
-          return null;
-        }
-
-        return PartyUiHandler.NoEffectMessage;
-      },
+      (pokemon: PlayerPokemon) =>
+        pokemon.isEvolutionItemCompatible(this.evolutionItem) ? null : PartyUiHandler.NoEffectMessage,
     );
 
     this.evolutionItem = evolutionItem;
@@ -1469,25 +1448,8 @@ export class FormChangeItemModifierType extends PokemonModifierType implements G
       "",
       FormChangeItem[formChangeItem].toLowerCase(),
       (_type, args) => new PokemonFormChangeItemModifier(this, (args[0] as PlayerPokemon).id, formChangeItem, true),
-      (pokemon: PlayerPokemon) => {
-        // Make sure the Pokemon has alternate forms
-        if (
-          getPokemonFormChanges(pokemon)
-            .filter(
-              fc =>
-                fc.trigger.hasTriggerType(SpeciesFormChangeItemTrigger)
-                && fc.preFormKey === (fc.forFusion ? pokemon.getFusionFormKey() : pokemon.getFormKey()),
-            )
-            // Returns true if any form changes match this item
-            .flatMap(fc => fc.findTrigger(SpeciesFormChangeItemTrigger) as SpeciesFormChangeItemTrigger)
-            .flatMap(fc => fc.item)
-            .includes(this.formChangeItem)
-        ) {
-          return null;
-        }
-
-        return PartyUiHandler.NoEffectMessage;
-      },
+      (pokemon: PlayerPokemon) =>
+        pokemon.isFormChangeItemCompatible(this.formChangeItem) ? null : PartyUiHandler.NoEffectMessage,
     );
 
     this.formChangeItem = formChangeItem;
@@ -1845,7 +1807,7 @@ class EvolutionItemModifierTypeGenerator extends ModifierTypeGenerator {
           }),
       ]
         .flat()
-        .flatMap(e => e.evoItem)
+        .flatMap(e => e.item)
         .filter(i => !!i && i > 50 === rare);
 
       if (evolutionItemPool.length === 0) {

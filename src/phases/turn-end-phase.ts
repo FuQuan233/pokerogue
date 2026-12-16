@@ -68,8 +68,8 @@ export class TurnEndPhase extends FieldPhase {
       globalScene.applyModifiers(TurnStatusEffectModifier, pokemon.isPlayer(), pokemon);
       globalScene.applyModifiers(TurnHeldItemTransferModifier, pokemon.isPlayer(), pokemon);
 
-      pokemon.tempSummonData.turnCount++;
-      pokemon.tempSummonData.waveTurnCount++;
+      pokemon.summonData.turnCount++;
+      pokemon.summonData.waveTurnCount++;
     };
 
     if (!this.upcomingInterlude) {

@@ -1,5 +1,4 @@
 import { speciesDataRegistry } from "#app/global-species-data-registry";
-import { activeOverrides } from "#app/overrides";
 import { AbilityId } from "#enums/ability-id";
 import { BiomeId } from "#enums/biome-id";
 import { Command } from "#enums/command";
@@ -47,13 +46,16 @@ describe("Phase - Battle Phase", () => {
     await game.phaseInterceptor.to("TurnInitPhase", false);
   });
 
-  it("load 100% data file", async () => {
+  it("loads the full upstream dex and private default starters without granting the private evolution", async () => {
     await game.importData("./test/utils/saves/everything.prsv");
-    const caughtCount = Object.keys(game.scene.gameData.dexData).filter(key => {
-      const species = game.scene.gameData.dexData[key];
-      return species.caughtAttr !== 0n;
-    }).length;
-    expect(caughtCount).toBe(speciesDataRegistry.getAllSpecies().length);
+    const dex = game.scene.gameData.dexData;
+    const uncaught = speciesDataRegistry
+      .getAllSpecies()
+      .filter(species => !dex[species.speciesId]?.caughtAttr)
+      .map(species => species.speciesId);
+    // The upstream fixture has no private species. Only the two private starters are unlocked by default.
+    expect(uncaught).toEqual([SpeciesId.BAOLILONG]);
+    expect(dex[SpeciesId.BAOLILONG].caughtAttr).toBe(0n);
   });
 
   it("start battle with selected team", async () => {
@@ -108,7 +110,7 @@ describe("Phase - Battle Phase", () => {
     game.move.select(moveToUse);
     await game.phaseInterceptor.to("DamageAnimPhase", false);
     await game.killPokemon(game.scene.currentBattle.enemyParty[0]);
-    expect(game.scene.currentBattle.enemyParty[0].isFainted()).toBe(true);
+    expect(game.scene.currentBattle.enemyParty[0]).toHaveFainted();
     await game.phaseInterceptor.to("VictoryPhase");
   });
 
@@ -183,17 +185,34 @@ describe("Phase - Battle Phase", () => {
     await game.phaseInterceptor.to("SwitchPhase");
   });
 
-  it("should completely bypass the modifier select phase on a standard run away", async () => {
-    game.override.enemySpecies(SpeciesId.MAGIKARP).enemyMoveset([MoveId.SPLASH]).battleStyle("single");
-    await game.classicMode.startBattle(SpeciesId.MAGIKARP);
-
-    vi.spyOn(activeOverrides, "RUN_SUCCESS_OVERRIDE", "get").mockReturnValue(true);
+  it("should not allow the player to select rewards when running away", async () => {
+    game.override //
+      .enemySpecies(SpeciesId.MAGIKARP)
+      .enemyMoveset(MoveId.SPLASH)
+      .battleStyle("single")
+      .runSuccess(true);
+    await game.classicMode.startBattle(SpeciesId.FEEBAS);
 
     const commandPhase = game.scene.phaseManager.getCurrentPhase() as CommandPhase;
     commandPhase.handleCommand(Command.RUN, 0);
 
+    let rewardsShown = false;
+
+    game.promptHandler.addToNextPrompt(
+      "SelectModifierPhase",
+      UiMode.MODIFIER_SELECT,
+      () => {
+        rewardsShown = true;
+        game.endPhase();
+      },
+      () => game.isCurrentPhase("NewBattlePhase"),
+    );
+
     await game.phaseInterceptor.to("NewBattlePhase");
 
+    if (rewardsShown) {
+      expect.fail("The player should not have an opportunity to select rewards.");
+    }
     expect(game.scene.currentBattle.waveIndex).toBe(2);
   });
 });

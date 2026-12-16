@@ -13,18 +13,15 @@ export class PvPGameOverPhase extends Phase {
     globalScene.phaseManager.clearPhaseQueue();
     globalScene.phaseManager.hideAbilityBar();
     globalScene.ui.setMode(UiMode.MESSAGE).then(() => {
-      globalScene.ui.showText(
-        this.isVictory ? "挑战成功！" : "挑战失败，下次再战！",
-        null,
-        () => {
+      globalScene.ui.showText(this.isVictory ? "挑战成功！" : "挑战失败，下次再战！", {
+        prompt: true,
+        callback: () => {
           globalScene.gameData.pvpBattleContext = undefined;
           globalScene.reset();
           globalScene.phaseManager.pushNew("TitlePhase");
           this.end();
         },
-        null,
-        true,
-      );
+      });
     });
   }
 }

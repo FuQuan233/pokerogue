@@ -45,6 +45,6 @@ export class ProgressionRewardPhase extends BattlePhase {
       return;
     }
     audioManager.playSound("se/item_fanfare");
-    globalScene.ui.showText(reward.message, null, () => this.end(), null, true);
+    globalScene.ui.showText(reward.message, { callback: () => this.end(), prompt: true });
   }
 }

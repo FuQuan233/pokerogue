@@ -41,7 +41,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
   private moveInfoOverlay: MoveInfoOverlay;
   private moveInfoOverlayActive = false;
   private descriptionTimer: Phaser.Time.TimerEvent | null = null;
-  protected declare onActionInput: ModifierSelectCallback | null;
+  declare protected onActionInput: ModifierSelectCallback | null;
 
   private rowCursor = 0;
   private player: boolean;
@@ -295,7 +295,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
         // The bang here is safe, as `getValue()` only returns null if the tween has been destroyed (which obviously isn't the case inside onUpdate)
         const value = t.getValue()!;
         const index = Math.floor(value * typeOptions.length);
-        if (index > i && index <= typeOptions.length) {
+        while (index > i && index <= typeOptions.length) {
           const option = this.options[i];
           if (option) {
             rewardAnimPromises.push(
@@ -651,7 +651,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
       pages.push(lines.slice(i, i + 2).join("\n"));
     }
     let page = 0;
-    ui.showText(pages[page], 0);
+    ui.showText(pages[page], { delay: 0 });
     if (pages.length > 1) {
       this.descriptionTimer = globalScene.time.addEvent({
         delay: 4000,
@@ -763,6 +763,7 @@ export class ModifierSelectUiHandler extends AwaitableUiHandler {
     this.awaitingActionInput = false;
     this.onActionInput = null;
     this.getUi().clearText();
+    this.getUi().getMessageHandler().hideNameText();
     this.eraseCursor();
 
     // Reset cursor positions
@@ -872,8 +873,9 @@ class ModifierOption extends Phaser.GameObjects.Container {
     this.itemContainer.add(this.item);
 
     if (!this.modifierTypeOption.cost) {
-      this.itemTint = getItem();
-      this.itemTint.setTintFill(Phaser.Display.Color.GetColor(255, 192, 255));
+      this.itemTint = getItem()
+        .setTint(Phaser.Display.Color.GetColor(255, 192, 255))
+        .setTintMode(Phaser.TintModes.FILL);
       this.itemContainer.add(this.itemTint);
     }
 
@@ -977,7 +979,12 @@ class ModifierOption extends Phaser.GameObjects.Container {
                 audioManager.playSound("se/upgrade", {
                   rate: 1 + 0.25 * u,
                 });
-                this.pbTint.setPosition(this.pb.x, this.pb.y).setTintFill(0xffffff).setVisible(true).setAlpha(0);
+                this.pbTint
+                  .setPosition(this.pb.x, this.pb.y)
+                  .setTint(0xffffff)
+                  .setTintMode(Phaser.TintModes.FILL)
+                  .setVisible(true)
+                  .setAlpha(0);
               },
               targets: this.pbTint,
               alpha: 1,
@@ -1084,6 +1091,7 @@ class ModifierOption extends Phaser.GameObjects.Container {
       }
     });
     // The `.then` suppresses the return type for the Promise.allSettled so that it returns void.
+    // TODO `finalPromises` is empty when it's spread here, so it isn't respected
     promiseHolder.push(Promise.allSettled([...animPromises, ...finalPromises]).then());
 
     await Promise.allSettled(animPromises);

@@ -1,3 +1,4 @@
+import Phaser from "phaser";
 /*
  * SPDX-FileCopyrightText: 2025-2026 Pagefault Games
  * SPDX-FileContributor: SirzBenjie

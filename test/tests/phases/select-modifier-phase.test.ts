@@ -2,7 +2,7 @@ import type { BattleScene } from "#app/battle-scene";
 import { settings } from "#app/global-settings-manager";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { allAbilities, modifierTypes } from "#data/data-lists";
-import { CustomPokemonData } from "#data/pokemon/pokemon-data";
+import { CustomPokemonData } from "#data/pokemon-data";
 import { AbilityId } from "#enums/ability-id";
 import { Button } from "#enums/buttons";
 import { ModifierTier } from "#enums/modifier-tier";
@@ -17,7 +17,7 @@ import { ModifierTypeOption, RememberAbilityModifierType } from "#modifiers/modi
 import { SelectModifierPhase } from "#phases/select-modifier-phase";
 import { GameManager } from "#test/framework/game-manager";
 import { initSceneWithoutEncounterPhase } from "#test/utils/game-manager-utils";
-import type { OptionSelectConfig } from "#types/ui-types";
+import type { OptionSelectModeConfig } from "#types/ui-types";
 import { ModifierSelectUiHandler } from "#ui/modifier-select-ui-handler";
 import { shiftCharCodes } from "#utils/common";
 import i18next from "i18next";
@@ -66,7 +66,7 @@ describe("SelectModifierPhase", () => {
     phase["openModifierMenu"](coffee, 100, () => true);
     const selectAbility = setModeWithoutClear.mock.calls[0][3] as (slot: number, ability: number) => void;
     selectAbility(0, recallIndex);
-    const menu = setModeWithoutClear.mock.calls[1][1] as OptionSelectConfig;
+    const menu = setModeWithoutClear.mock.calls[1][1] as OptionSelectModeConfig;
     expect(menu.options.map(o => o.label)).toEqual([
       `特性: ${allAbilities[AbilityId.SYNCHRONIZE].name}`,
       `被动: ${allAbilities[AbilityId.MAGIC_GUARD].name}`,
@@ -93,7 +93,7 @@ describe("SelectModifierPhase", () => {
     phase["openModifierMenu"](coffee, 100, () => true);
     const selectAbility = setModeWithoutClear.mock.calls[0][3] as (slot: number, ability: number) => void;
     selectAbility(0, 0);
-    const menu = setModeWithoutClear.mock.calls[1][1] as OptionSelectConfig;
+    const menu = setModeWithoutClear.mock.calls[1][1] as OptionSelectModeConfig;
     menu.options.at(-1)!.handler();
     expect(setModeWithoutClear.mock.calls[2][1]).toBe(PartyUiMode.REMEMBER_ABILITY_MODIFIER);
     expect(scene.money).toBe(1000);

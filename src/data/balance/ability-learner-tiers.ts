@@ -1,11 +1,7 @@
 import { AbilityId } from "#enums/ability-id";
 import { ModifierTier } from "#enums/modifier-tier";
 
-export type AbilityLearnerTier =
-  | ModifierTier.COMMON
-  | ModifierTier.GREAT
-  | ModifierTier.ULTRA
-  | ModifierTier.ROGUE;
+export type AbilityLearnerTier = ModifierTier.COMMON | ModifierTier.GREAT | ModifierTier.ULTRA | ModifierTier.ROGUE;
 
 /**
  * Ability-machine strength in FuQuan, where abilities can be taught freely and combined through fusion.
@@ -336,6 +332,8 @@ export const abilityLearnerTiers: Record<AbilityId, AbilityLearnerTier> = {
   [AbilityId.FIRE_MANE]: ModifierTier.ULTRA,
   [AbilityId.ABILITY_317]: ModifierTier.COMMON,
   [AbilityId.SPICY_SPRAY]: ModifierTier.ULTRA,
+  [AbilityId.AURA_GUARD]: ModifierTier.ULTRA,
+  [AbilityId.SPECIAL_ORDER]: ModifierTier.ULTRA,
   [AbilityId.SUN_DEVOURER]: ModifierTier.ULTRA,
   [AbilityId.MOON_RADIANCE]: ModifierTier.ROGUE,
   [AbilityId.KUAI_LAI_BAO_BAO]: ModifierTier.ROGUE,

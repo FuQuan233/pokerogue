@@ -14,6 +14,7 @@ import type { Pokemon } from "#field/pokemon";
 import { SwitchEffectTransferModifier } from "#modifiers/modifier";
 import { SummonPhase } from "#phases/summon-phase";
 import type { MoveAttrString } from "#types/move-types";
+import { playTween } from "#utils/anim-utils";
 import { inSpeedOrder } from "#utils/speed-order-generator";
 import i18next from "i18next";
 
@@ -48,14 +49,14 @@ export class SwitchSummonPhase extends SummonPhase {
     this.doReturn = doReturn;
   }
 
-  start(): void {
+  override async start(): Promise<void> {
     // A queued replacement can become obsolete after another switch (e.g. a trainer capture).
     const pokemon = this.getPokemon();
     if (!pokemon || (!this.player && !this.doReturn && this.slotIndex === -1 && pokemon.isActive(true))) {
       this.skipSwitch();
       return;
     }
-    super.start();
+    await super.start();
   }
 
   private skipSwitch(): void {
@@ -69,7 +70,7 @@ export class SwitchSummonPhase extends SummonPhase {
     return !!target && target.isAllowedInBattle() && !target.isOnField();
   }
 
-  preSummon(): void {
+  protected async preSummon(): Promise<void> {
     if (!this.player && this.slotIndex === -1) {
       this.slotIndex =
         globalScene.currentBattle.trainer?.getNextSummonIndex(
@@ -94,10 +95,11 @@ export class SwitchSummonPhase extends SummonPhase {
         && !(this.player ? globalScene.getPlayerParty() : globalScene.getEnemyParty())[this.slotIndex])
     ) {
       if (this.player) {
-        this.switchAndSummon();
+        await this.switchAndSummon();
         return;
       }
-      globalScene.time.delayedCall(750, () => this.switchAndSummon());
+      await new Promise<void>(resolve => globalScene.time.delayedCall(750, resolve));
+      await this.switchAndSummon();
       return;
     }
 
@@ -134,19 +136,18 @@ export class SwitchSummonPhase extends SummonPhase {
     audioManager.playSound("se/pb_rel");
     pokemon.hideInfo();
     pokemon.tint(getPokeballTintColor(pokemon.getPokeball(true)), 1, 250, "Sine.easeIn");
-    globalScene.tweens.add({
+    await playTween({
       targets: pokemon,
       duration: 250,
       ease: "Sine.easeIn",
       scale: 0.5,
-      onComplete: () => {
-        globalScene.time.delayedCall(750, () => this.switchAndSummon());
-        pokemon.leaveField(this.switchType === SwitchType.SWITCH, false);
-      },
     });
+    pokemon.leaveField(this.switchType === SwitchType.SWITCH, false);
+    await new Promise<void>(resolve => globalScene.time.delayedCall(750, resolve));
+    await this.switchAndSummon();
   }
 
-  switchAndSummon() {
+  protected async switchAndSummon(): Promise<void> {
     // Recheck after the return animation, before touching either Pokemon.
     if (!this.getPokemon() || !this.hasValidTarget()) {
       this.skipSwitch();
@@ -174,7 +175,9 @@ export class SwitchSummonPhase extends SummonPhase {
       this.lastPokemon.leaveField(this.switchType === SwitchType.SWITCH);
     }
 
-    applyAbAttrs("PreSummonAbAttr", { pokemon: switchedInPokemon });
+    if (switchedInPokemon) {
+      await this.applyPreSummonEffects(switchedInPokemon);
+    }
     applyAbAttrs("PreSwitchOutAbAttr", { pokemon: this.lastPokemon });
 
     if (this.switchType === SwitchType.BATON_PASS) {
@@ -268,8 +271,8 @@ export class SwitchSummonPhase extends SummonPhase {
       || lastPokemonIsForceSwitchedAndNotFainted
       || lastPokemonHasForceSwitchAbAttr
     ) {
-      pokemon.tempSummonData.turnCount--;
-      pokemon.tempSummonData.waveTurnCount--;
+      pokemon.summonData.turnCount--;
+      pokemon.summonData.waveTurnCount--;
     }
 
     if (this.switchType === SwitchType.BATON_PASS && pokemon) {
