@@ -1930,7 +1930,7 @@ export class StarterSelectUiHandler extends MessageUiHandler {
       // Unlock passive option
       if (!(passiveAttr & PassiveAttr.UNLOCKED) && !globalScene.gameMode.hasChallenge(Challenges.FRESH_START)) {
         const passiveCost = getPassiveCandyCount(speciesDataRegistry.getStarterEconomyCost(this.lastStarterId));
-        options.push({
+        useCandiesOptions.push({
           label: `×${passiveCost} ${i18next.t("starterSelectUiHandler:unlockPassive")}`,
           handler: () => {
             if (activeOverrides.FREE_CANDY_UPGRADE_OVERRIDE || candyCount >= passiveCost) {
