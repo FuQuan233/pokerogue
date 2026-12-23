@@ -509,7 +509,8 @@ export async function loadCustomMovesForEncounter(moves: MoveId | MoveId[]): Pro
  * @param playSound - (Default `true`) Whether to play a sound afterward
  * @param showMessage - (Default `true`) Whether to show a message afterward
  */
-export function updatePlayerMoney(moneyAmount: number, playSound = true, showMessage = true): void {
+export function updatePlayerMoney(moneyAmount: number, playSound = true, showMessage = true): number {
+  moneyAmount = globalScene.getMoneyIncome(moneyAmount);
   globalScene.money = Phaser.Math.Clamp(globalScene.money + moneyAmount, 0, Number.MAX_SAFE_INTEGER);
   globalScene.updateMoneyText();
   const isIncrease = moneyAmount >= 0;
@@ -525,6 +526,7 @@ export function updatePlayerMoney(moneyAmount: number, playSound = true, showMes
     const text = i18next.t(`mysteryEncounterMessages:${i18nKey}Money`, { amount });
     globalScene.phaseManager.queueMessage(text, { prompt: true });
   }
+  return moneyAmount;
 }
 
 /**

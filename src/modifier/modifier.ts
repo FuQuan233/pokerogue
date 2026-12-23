@@ -3864,10 +3864,10 @@ export class MoneyInterestModifier extends PersistentModifier {
    */
   override apply(): boolean {
     const interestAmount = Math.floor(globalScene.money * 0.1 * this.getStackCount());
-    globalScene.addMoney(interestAmount);
+    const received = globalScene.addMoney(interestAmount);
 
     const userLocale = navigator.language || "en-US";
-    const formattedMoneyAmount = interestAmount.toLocaleString(userLocale);
+    const formattedMoneyAmount = received.toLocaleString(userLocale);
     const message = i18next.t("modifier:moneyInterestApply", {
       moneyAmount: formattedMoneyAmount,
       typeName: this.type.name,
@@ -4747,6 +4747,46 @@ export class RocketTeamBadgeModifier extends PersistentModifier {
   }
 }
 
+export class MoneyTreeModifier extends PersistentModifier {
+  match(modifier: Modifier): boolean {
+    return modifier instanceof MoneyTreeModifier;
+  }
+  clone(): MoneyTreeModifier {
+    return new MoneyTreeModifier(this.type, this.stackCount);
+  }
+  getMaxStackCount(): number {
+    return 1;
+  }
+  apply(): boolean {
+    return false;
+  }
+}
+
+export class MatchmakerModifier extends PersistentModifier {
+  constructor(
+    type: ModifierType,
+    public nextWave = 10,
+    stackCount = 1,
+  ) {
+    super(type, stackCount);
+  }
+  match(modifier: Modifier): boolean {
+    return modifier instanceof MatchmakerModifier;
+  }
+  clone(): MatchmakerModifier {
+    return new MatchmakerModifier(this.type, this.nextWave, this.stackCount);
+  }
+  getArgs(): number[] {
+    return [this.nextWave];
+  }
+  getMaxStackCount(): number {
+    return 1;
+  }
+  apply(): boolean {
+    return false;
+  }
+}
+
 /** Player-only global battle-start item. The seed marker survives save/load. */
 export class LaborLawModifier extends PersistentModifier {
   constructor(
@@ -4831,6 +4871,8 @@ export class PeoplePowerModifier extends PersistentModifier {
 
 const ModifierClassMap = Object.freeze({
   RocketTeamBadgeModifier,
+  MoneyTreeModifier,
+  MatchmakerModifier,
   LaborLawModifier,
   PensionInsuranceModifier,
   FiveYearPlanModifier,

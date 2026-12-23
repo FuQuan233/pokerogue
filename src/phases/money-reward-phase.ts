@@ -26,10 +26,10 @@ export class MoneyRewardPhase extends BattlePhase {
     }
 
     globalScene.applyModifiers(PensionInsuranceModifier, true, moneyAmount);
-    globalScene.addMoney(moneyAmount.value);
+    const received = globalScene.addMoney(moneyAmount.value);
 
     const userLocale = navigator.language || "en-US";
-    const formattedMoneyAmount = moneyAmount.value.toLocaleString(userLocale);
+    const formattedMoneyAmount = received.toLocaleString(userLocale);
     const message = i18next.t("battle:moneyWon", { moneyAmount: formattedMoneyAmount });
 
     globalScene.ui.showText(message, { callback: () => this.end(), prompt: true });

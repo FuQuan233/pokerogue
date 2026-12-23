@@ -132,6 +132,10 @@ export class VictoryPhase extends PokemonPhase {
           }
         }
 
+        if (currentWaveIndex === 10 && gameMode.modeId === GameModes.CLASSIC && !gameMode.hasAnyChallenges()) {
+          globalScene.phaseManager.pushNew("YearEndBonusPhase");
+        }
+
         if (gameMode.hasRandomBiomes || globalScene.isNewBiome()) {
           globalScene.phaseManager.pushNew("SelectBiomePhase");
         }

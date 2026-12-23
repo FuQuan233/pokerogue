@@ -7,6 +7,7 @@ import type { GameManager } from "#test/framework/game-manager";
 import type { PromptHandler } from "#test/helpers/prompt-handler";
 import { getEnumStr } from "#test/utils/string-utils";
 import type { PhaseString } from "#types/phase-types";
+import type { OptionSelectUiHandler } from "#ui/option-select-ui-handler";
 import { inspect } from "util";
 import chalk from "chalk";
 import { vi } from "vitest";
@@ -129,6 +130,13 @@ export class PhaseInterceptor {
       this.state = "running";
       this.logPhase(currentPhase.phaseName);
       currentPhase.start();
+      // Tests advancing past wave 10 need a choice that doesn't open another menu.
+      // Tests targeting the bonus itself retain full control of the prompt.
+      if (currentPhase.is("YearEndBonusPhase") && this.target !== "YearEndBonusPhase") {
+        const handler = this.scene.ui.getHandler() as OptionSelectUiHandler;
+        const immediate = handler["config"]!.options.find(o => ["我要欧气", "我要发财", "我要躺平"].includes(o.label));
+        immediate!.handler();
+      }
       await vi.waitUntil(() => this.state !== "running", { interval: 50, timeout: TEST_TIMEOUT });
     } catch (error) {
       throw error instanceof Error

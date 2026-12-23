@@ -9,6 +9,7 @@ import type { Modifier } from "#modifiers/modifier";
 import {
   ExtraModifierModifier,
   HealShopCostModifier,
+  MoneyTreeModifier,
   PokemonHeldItemModifier,
   TempExtraModifierModifier,
 } from "#modifiers/modifier";
@@ -205,7 +206,7 @@ export class SelectModifierPhase extends BattlePhase {
     );
     globalScene.ui.clearText();
     globalScene.ui.setMode(UiMode.MESSAGE).then(() => super.end());
-    if (!activeOverrides.WAIVE_ROLL_FEE_OVERRIDE) {
+    if (rerollCost > 0 && !activeOverrides.WAIVE_ROLL_FEE_OVERRIDE) {
       globalScene.money -= rerollCost;
       globalScene.updateMoneyText();
       globalScene.animateMoneyChanged(false);
@@ -460,6 +461,7 @@ export class SelectModifierPhase extends BattlePhase {
       this.typeOptions,
       modifierSelectCallback,
       this.getRerollCost(globalScene.lockModifierTiers),
+      this.customModifierSettings?.rewardOnly ?? false,
     );
   }
 
@@ -472,6 +474,12 @@ export class SelectModifierPhase extends BattlePhase {
   }
 
   getRerollCost(lockRarities: boolean): number {
+    if (this.customModifierSettings?.rewardOnly || (this.customModifierSettings?.rerollMultiplier ?? 1) < 0) {
+      return -1;
+    }
+    if (!this.rerollCount && globalScene.findModifier(m => m instanceof MoneyTreeModifier)) {
+      return 0;
+    }
     let baseValue = 0;
     if (activeOverrides.WAIVE_ROLL_FEE_OVERRIDE) {
       return baseValue;
@@ -485,16 +493,7 @@ export class SelectModifierPhase extends BattlePhase {
       baseValue = 250;
     }
 
-    let multiplier = 1;
-    if (this.customModifierSettings?.rerollMultiplier != null) {
-      if (this.customModifierSettings.rerollMultiplier < 0) {
-        // Completely overrides reroll cost to -1 and early exits
-        return -1;
-      }
-
-      // Otherwise, continue with custom multiplier
-      multiplier = this.customModifierSettings.rerollMultiplier;
-    }
+    const multiplier = this.customModifierSettings?.rerollMultiplier ?? 1;
 
     const baseMultiplier = Math.min(
       Math.ceil(globalScene.currentBattle.waveIndex / 10) * baseValue * 2 ** this.rerollCount * multiplier,
@@ -526,6 +525,7 @@ export class SelectModifierPhase extends BattlePhase {
       this.rerollCount,
       this.modifierTiers,
       {
+        rewardOnly: this.customModifierSettings?.rewardOnly ?? false,
         guaranteedModifierTypeOptions: this.typeOptions,
         rerollMultiplier: this.customModifierSettings?.rerollMultiplier,
         allowLuckUpgrades: false,

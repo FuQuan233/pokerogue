@@ -3,6 +3,26 @@ import { ModifierTier } from "#enums/modifier-tier";
 
 export type AbilityLearnerTier = ModifierTier.COMMON | ModifierTier.GREAT | ModifierTier.ULTRA | ModifierTier.ROGUE;
 
+// Require a particular form, species, or partner to use their defining mechanic.
+// Flower Gift and Battle Bond still grant stat boosts on unrelated species.
+export const excludedLearnerAbilities: ReadonlySet<AbilityId> = new Set([
+  AbilityId.FORECAST,
+  AbilityId.MULTITYPE,
+  AbilityId.ZEN_MODE,
+  AbilityId.STANCE_CHANGE,
+  AbilityId.SHIELDS_DOWN,
+  AbilityId.SCHOOLING,
+  AbilityId.DISGUISE,
+  AbilityId.POWER_CONSTRUCT,
+  AbilityId.RKS_SYSTEM,
+  AbilityId.GULP_MISSILE,
+  AbilityId.ICE_FACE,
+  AbilityId.HUNGER_SWITCH,
+  AbilityId.ZERO_TO_HERO,
+  AbilityId.COMMANDER,
+  AbilityId.TERA_SHIFT,
+]);
+
 /**
  * Ability-machine strength in FuQuan, where abilities can be taught freely and combined through fusion.
  * COMMON (white): narrow utility, drawbacks, or species-dependent form changes.

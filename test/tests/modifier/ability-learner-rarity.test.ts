@@ -1,5 +1,5 @@
 import { getGameMode } from "#app/game-mode";
-import { abilityLearnerTiers } from "#balance/ability-learner-tiers";
+import { abilityLearnerTiers, excludedLearnerAbilities } from "#balance/ability-learner-tiers";
 import { allAbilities, modifierTypes } from "#data/data-lists";
 import { AbilityId } from "#enums/ability-id";
 import { GameModes } from "#enums/game-modes";
@@ -40,6 +40,24 @@ describe("Ability learner rarity", () => {
     }
   });
 
+  it("excludes form-locked abilities and Commander but retains general-purpose boosts", () => {
+    for (const id of [
+      AbilityId.FORECAST,
+      AbilityId.STANCE_CHANGE,
+      AbilityId.RKS_SYSTEM,
+      AbilityId.DISGUISE,
+      AbilityId.COMMANDER,
+      AbilityId.TERA_SHIFT,
+      AbilityId.ZERO_TO_HERO,
+      AbilityId.GULP_MISSILE,
+    ]) {
+      expect(excludedLearnerAbilities.has(id)).toBe(true);
+    }
+    for (const id of [AbilityId.BATTLE_BOND, AbilityId.FLOWER_GIFT, AbilityId.KUAI_LAI_BAO_BAO]) {
+      expect(excludedLearnerAbilities.has(id)).toBe(false);
+    }
+  });
+
   it("reserves red rarity for unrestricted doubling, broad immunity, and the strongest custom abilities", () => {
     for (const abilityId of [
       AbilityId.HUGE_POWER,
@@ -53,60 +71,64 @@ describe("Ability learner rarity", () => {
     expect(new AbilityLearnerModifierType(AbilityId.TRUANT).tier).toBe(ModifierTier.COMMON);
   });
 
-  it.each(
-    learnerPools,
-  )("randomly offers only implemented tier %s abilities with the correct color", (tier, id, tint) => {
-    const entry = modifierPool[tier].find(item => item.modifierType.id === id);
-    expect(entry?.modifierType).toBeInstanceOf(ModifierTypeGenerator);
-    const generator = entry!.modifierType as ModifierTypeGenerator;
-    const available = getEnumValues(AbilityId).filter(
-      abilityId =>
-        abilityId !== AbilityId.NONE
-        && !allAbilities[abilityId].unimplemented
-        && abilityLearnerTiers[abilityId] === tier,
-    );
-    expect(available.length).toBeGreaterThan(0);
-    const random = vi.spyOn(Phaser.Math.RND, "integerInRange");
-    const offered = new Set<AbilityId>();
-    for (let index = 0; index < available.length; index++) {
-      random.mockReturnValue(index);
-      const type = generator.generateType([]) as AbilityLearnerModifierType;
-      expect(type).toBeInstanceOf(AbilityLearnerModifierType);
-      expect(type.abilityId).not.toBe(AbilityId.NONE);
-      expect(allAbilities[type.abilityId].unimplemented).toBe(false);
-      expect(abilityLearnerTiers[type.abilityId]).toBe(tier);
-      expect(type.tier).toBe(tier);
-      expect(type.getOrInferTier()).toBe(tier);
-      expect(type.id).toBe(id);
-      expect(getModifierTierTextTint(type.tier)).toBe(tint);
-      offered.add(type.abilityId);
-    }
-    expect(offered).toEqual(new Set(available));
-  });
-
-  it.each(
-    learnerPools,
-  )("cannot force another rarity or an unimplemented ability through the tier %s generator", (tier, id) => {
-    const generator = modifierTypes[id]();
-    for (const abilityId of getEnumValues(AbilityId)) {
-      const type = generator.generateType([], [abilityId]) as AbilityLearnerModifierType | null;
-      if (
-        abilityId === AbilityId.NONE
-        || allAbilities[abilityId].unimplemented
-        || abilityLearnerTiers[abilityId] !== tier
-      ) {
-        expect(type, AbilityId[abilityId]).toBeNull();
-      } else {
-        expect(type?.abilityId, AbilityId[abilityId]).toBe(abilityId);
-        expect(type?.tier, AbilityId[abilityId]).toBe(tier);
+  it.each(learnerPools)(
+    "randomly offers only implemented tier %s abilities with the correct color",
+    (tier, id, tint) => {
+      const entry = modifierPool[tier].find(item => item.modifierType.id === id);
+      expect(entry?.modifierType).toBeInstanceOf(ModifierTypeGenerator);
+      const generator = entry!.modifierType as ModifierTypeGenerator;
+      const available = getEnumValues(AbilityId).filter(
+        abilityId =>
+          abilityId !== AbilityId.NONE
+          && !excludedLearnerAbilities.has(abilityId)
+          && !allAbilities[abilityId].unimplemented
+          && abilityLearnerTiers[abilityId] === tier,
+      );
+      expect(available.length).toBeGreaterThan(0);
+      const random = vi.spyOn(Phaser.Math.RND, "integerInRange");
+      const offered = new Set<AbilityId>();
+      for (let index = 0; index < available.length; index++) {
+        random.mockReturnValue(index);
+        const type = generator.generateType([]) as AbilityLearnerModifierType;
+        expect(type).toBeInstanceOf(AbilityLearnerModifierType);
+        expect(type.abilityId).not.toBe(AbilityId.NONE);
+        expect(allAbilities[type.abilityId].unimplemented).toBe(false);
+        expect(abilityLearnerTiers[type.abilityId]).toBe(tier);
+        expect(type.tier).toBe(tier);
+        expect(type.getOrInferTier()).toBe(tier);
+        expect(type.id).toBe(id);
+        expect(getModifierTierTextTint(type.tier)).toBe(tint);
+        offered.add(type.abilityId);
       }
-    }
-    for (const invalid of [-1, Number.MAX_SAFE_INTEGER, "HUGE_POWER", null]) {
-      expect(generator.generateType([], [invalid])).toBeNull();
-    }
-    expect(generator.generateType([], [])).toBeNull();
-    expect(generator.generateType([], [AbilityId.HUGE_POWER, AbilityId.PURE_POWER])).toBeNull();
-  });
+      expect(offered).toEqual(new Set(available));
+    },
+  );
+
+  it.each(learnerPools)(
+    "cannot force another rarity or an unimplemented ability through the tier %s generator",
+    (tier, id) => {
+      const generator = modifierTypes[id]();
+      for (const abilityId of getEnumValues(AbilityId)) {
+        const type = generator.generateType([], [abilityId]) as AbilityLearnerModifierType | null;
+        if (
+          abilityId === AbilityId.NONE
+          || excludedLearnerAbilities.has(abilityId)
+          || allAbilities[abilityId].unimplemented
+          || abilityLearnerTiers[abilityId] !== tier
+        ) {
+          expect(type, AbilityId[abilityId]).toBeNull();
+        } else {
+          expect(type?.abilityId, AbilityId[abilityId]).toBe(abilityId);
+          expect(type?.tier, AbilityId[abilityId]).toBe(tier);
+        }
+      }
+      for (const invalid of [-1, Number.MAX_SAFE_INTEGER, "HUGE_POWER", null]) {
+        expect(generator.generateType([], [invalid])).toBeNull();
+      }
+      expect(generator.generateType([], [])).toBeNull();
+      expect(generator.generateType([], [AbilityId.HUGE_POWER, AbilityId.PURE_POWER])).toBeNull();
+    },
+  );
 
   it.each(learnerPools)("keeps tier %s learners exclusive to classic rewards", (tier, id) => {
     const entry = modifierPool[tier].find(item => item.modifierType.id === id)!;

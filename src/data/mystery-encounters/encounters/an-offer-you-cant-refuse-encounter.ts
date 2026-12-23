@@ -89,7 +89,7 @@ export const AnOfferYouCantRefuseEncounter: MysteryEncounter = MysteryEncounterB
     const price = globalScene.getWaveMoneyAmount(multiplier);
 
     encounter.setDialogueToken("strongestPokemon", pokemon.getNameToRender());
-    encounter.setDialogueToken("price", price.toString());
+    encounter.setDialogueToken("price", globalScene.getMoneyIncome(price).toString());
 
     // Store pokemon and price
     encounter.misc = {

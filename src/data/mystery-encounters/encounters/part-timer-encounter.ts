@@ -344,7 +344,5 @@ function doSalesSfx() {
 function applyMoneyMultipliers(moneyMultiplier: number): number {
   const moneyChange = new NumberHolder(globalScene.getWaveMoneyAmount(moneyMultiplier));
   globalScene.applyModifiers(MoneyMultiplierModifier, true, moneyChange);
-  updatePlayerMoney(moneyChange.value, true, false);
-
-  return moneyChange.value;
+  return updatePlayerMoney(moneyChange.value, true, false);
 }

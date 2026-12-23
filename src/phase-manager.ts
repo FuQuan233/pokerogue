@@ -116,6 +116,7 @@ import { UnavailablePhase } from "#phases/unavailable-phase";
 import { UnlockPhase } from "#phases/unlock-phase";
 import { VictoryPhase } from "#phases/victory-phase";
 import { WeatherEffectPhase } from "#phases/weather-effect-phase";
+import { YearEndBonusPhase } from "#phases/year-end-bonus-phase";
 import type { PhaseConditionFunc, PhaseMap, PhaseString } from "#types/phase-types";
 import type { MessagePhaseOptions } from "#types/ui-types";
 import type { NonEmptyTuple } from "type-fest";
@@ -133,6 +134,7 @@ const PHASES = Object.freeze({
   AttemptCapturePhase,
   AttemptRunPhase,
   BattleEndPhase,
+  YearEndBonusPhase,
   ProgressionRewardPhase,
   BerryPhase,
   CheckInterludePhase,

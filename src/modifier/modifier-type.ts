@@ -5,7 +5,7 @@ import { settings } from "#app/global-settings-manager";
 import { speciesDataRegistry } from "#app/global-species-data-registry";
 import { getPokemonNameWithAffix } from "#app/messages";
 import { activeOverrides } from "#app/overrides";
-import { type AbilityLearnerTier, abilityLearnerTiers } from "#balance/ability-learner-tiers";
+import { type AbilityLearnerTier, abilityLearnerTiers, excludedLearnerAbilities } from "#balance/ability-learner-tiers";
 import { EvolutionItem } from "#balance/pokemon-evolutions";
 import { getTmNumber, tmPoolTiers } from "#balance/tm-pool-tiers";
 import { getBerryEffectDescription, getBerryName } from "#data/berry";
@@ -90,11 +90,13 @@ import {
   LockModifierTiersModifier,
   LuckyScrollModifier,
   MapModifier,
+  MatchmakerModifier,
   MegaEvolutionAccessModifier,
   type Modifier,
   MoneyInterestModifier,
   MoneyMultiplierModifier,
   MoneyRewardModifier,
+  MoneyTreeModifier,
   MultipleParticipantExpBonusModifier,
   PensionInsuranceModifier,
   PeoplePowerModifier,
@@ -1275,7 +1277,7 @@ export class MoneyRewardModifierType extends ModifierType {
   getDescription(): string {
     const moneyAmount = new NumberHolder(globalScene.getWaveMoneyAmount(this.moneyMultiplier));
     globalScene.applyModifiers(MoneyMultiplierModifier, true, moneyAmount);
-    const formattedMoney = formatMoney(settings.display.moneyFormat, moneyAmount.value);
+    const formattedMoney = formatMoney(settings.display.moneyFormat, globalScene.getMoneyIncome(moneyAmount.value));
 
     return i18next.t("modifierType:ModifierType.MoneyRewardModifierType.description", {
       moneyMultiplier: i18next.t(this.moneyMultiplierDescriptorKey as any),
@@ -1732,20 +1734,23 @@ class TmModifierTypeGenerator extends ModifierTypeGenerator {
   }
 }
 
-/**
- * 特性学习器生成器 - 随机生成一个特性学习器
- */
+/** Shared pool for normal ability learners and the year-end reward. */
+export function getLearnableAbilityIds(...tiers: AbilityLearnerTier[]): AbilityId[] {
+  return getEnumValues(AbilityId).filter(
+    id =>
+      id !== AbilityId.NONE
+      && !excludedLearnerAbilities.has(id)
+      && tiers.includes(abilityLearnerTiers[id])
+      && allAbilities[id]
+      && !allAbilities[id].unimplemented,
+  );
+}
+
 class AbilityLearnerModifierTypeGenerator extends ModifierTypeGenerator {
   constructor(tier: AbilityLearnerTier) {
     super((_party: readonly Pokemon[], pregenArgs?: any[]) => {
       // Filter before drawing so the reward's actual rarity matches the ability's strength.
-      const validAbilityIds = getEnumValues(AbilityId).filter(
-        id =>
-          id !== AbilityId.NONE
-          && abilityLearnerTiers[id] === tier
-          && allAbilities[id]
-          && !allAbilities[id].unimplemented,
-      );
+      const validAbilityIds = getLearnableAbilityIds(tier);
 
       if (pregenArgs) {
         return pregenArgs.length === 1 && validAbilityIds.includes(pregenArgs[0])
@@ -2084,6 +2089,18 @@ const modifierTypeInitObj = Object.freeze({
   GREAT_BALL: () => new AddPokeballModifierType("gb", PokeballType.GREAT_BALL, 5),
   ULTRA_BALL: () => new AddPokeballModifierType("ub", PokeballType.ULTRA_BALL, 5),
   ROGUE_BALL: () => new AddPokeballModifierType("rb", PokeballType.ROGUE_BALL, 5),
+  MONEY_TREE: () =>
+    new ModifierType(
+      "raw:发财树|金币收入翻倍，每次进入商店首次刷新免费。",
+      "big_nugget",
+      type => new MoneyTreeModifier(type),
+    ),
+  MATCHMAKER: () =>
+    new ModifierType(
+      "raw:我要脱单|第10关起每45关获得一个基因之楔。可融合的宝可梦不足两只时顺延。",
+      "dna_splicers",
+      type => new MatchmakerModifier(type),
+    ),
   LABOR_LAW: () => new ModifierType("modifierType:ModifierType.LABOR_LAW", "map", type => new LaborLawModifier(type)),
   ROCKET_TEAM_BADGE: () =>
     new ModifierType(
@@ -2929,6 +2946,8 @@ export function regenerateModifierPoolThresholds(
 }
 
 export interface CustomModifierSettings {
+  /** Standalone reward selection without a shop or rerolls. */
+  rewardOnly?: boolean;
   /** If specified, will override the next X items to be the specified tier. These can upgrade with luck. */
   guaranteedModifierTiers?: ModifierTier[];
   /** If specified, will override the first X items to be specific modifier options (these should be pre-genned). */

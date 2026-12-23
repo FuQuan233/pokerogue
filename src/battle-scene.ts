@@ -95,6 +95,7 @@ import {
   FusePokemonModifier,
   HealingBoosterModifier,
   ModifierBar,
+  MoneyTreeModifier,
   MultipleParticipantExpBonusModifier,
   PeoplePowerModifier,
   PersistentModifier,
@@ -2366,11 +2367,17 @@ export class BattleScene extends SceneBase {
     this.invertFilter?.setActive(invert);
   }
 
-  addMoney(amount: number): void {
-    this.money = Math.min(this.money + amount, Number.MAX_SAFE_INTEGER);
+  getMoneyIncome(amount: number): number {
+    return amount > 0 && this.findModifier(m => m instanceof MoneyTreeModifier) ? amount * 2 : amount;
+  }
+
+  addMoney(amount: number): number {
+    const received = Math.min(this.getMoneyIncome(amount), Number.MAX_SAFE_INTEGER - this.money);
+    this.money += received;
     this.updateMoneyText();
     this.animateMoneyChanged(true);
     this.validateAchvs(MoneyAchv);
+    return received;
   }
 
   getWaveMoneyAmount(moneyMultiplier: number): number {
